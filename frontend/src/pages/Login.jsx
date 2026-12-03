@@ -67,18 +67,7 @@ export default function Login() {
       await login(data.email, data.password)
       navigate('/')
     } catch (err) {
-      const detail = err.response?.data?.detail
-      if (typeof detail === 'string') {
-        if (detail.toLowerCase().includes('confirm')) {
-          setServerError('Please confirm your email address before signing in. Check your inbox.')
-        } else if (detail.toLowerCase().includes('invalid') || detail.toLowerCase().includes('password')) {
-          setServerError('Incorrect email or password. Please try again.')
-        } else {
-          setServerError(detail)
-        }
-      } else {
-        setServerError('Sign in failed. Please check your credentials and try again.')
-      }
+      setServerError(err.message)
     }
   }
 
