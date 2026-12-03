@@ -4,7 +4,7 @@ Implements Graph BFS and DFS endpoints per idea.md V2 contracts.
 """
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, validator
+from pydantic import BaseModel, Field, validator
 from typing import List, Optional
 
 from backend.algorithms.graph_engine import graph_bfs, graph_dfs
@@ -18,8 +18,8 @@ class GraphEdge(BaseModel):
 
 
 class GraphBFSRequest(BaseModel):
-    nodes: List[str]           # list of node IDs e.g. ["A","B","C"]
-    edges: List[dict]          # list of {from, to}
+    nodes: List[str] = Field(..., max_length=20)   # list of node IDs e.g. ["A","B","C"]
+    edges: List[dict] = Field(..., max_length=80)  # list of {from, to}
     start_node: str
 
     @validator('nodes')
@@ -38,8 +38,8 @@ class GraphBFSRequest(BaseModel):
 
 
 class GraphDFSRequest(BaseModel):
-    nodes: List[str]
-    edges: List[dict]
+    nodes: List[str] = Field(..., max_length=20)
+    edges: List[dict] = Field(..., max_length=80)
     start_node: str
 
     @validator('nodes')
@@ -67,7 +67,7 @@ def graph_bfs_endpoint(req: GraphBFSRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")
 
 
 @router.post("/dfs")
@@ -79,4 +79,4 @@ def graph_dfs_endpoint(req: GraphDFSRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")

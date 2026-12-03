@@ -1,4 +1,4 @@
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 from typing import List, Optional
 
 
@@ -16,10 +16,10 @@ class LinkedListInsertRequest(BaseModel):
 
 
 class LinkedListDeleteRequest(BaseModel):
-    nodes: List[int]
+    nodes: List[int] = Field(..., max_length=20)
     value: int
 
 
 class LinkedListSearchRequest(BaseModel):
-    nodes: List[int]
+    nodes: List[int] = Field(..., max_length=20)
     value: int

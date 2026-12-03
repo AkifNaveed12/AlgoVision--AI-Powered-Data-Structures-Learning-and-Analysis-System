@@ -90,7 +90,7 @@ def sort_endpoint(req: SortRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")
 
 
 @router.post("/binary-search")
@@ -101,7 +101,7 @@ def binary_search_endpoint(req: BinarySearchRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")
 
 
 @router.post("/race")
@@ -134,4 +134,4 @@ def race_endpoint(req: AlgorithmRaceRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")

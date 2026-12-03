@@ -1,4 +1,4 @@
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional
 
 SUPPORTED_LANGUAGES = {71, 54, 62, 63, 50}  # Python3, C++, Java, JS, C
@@ -15,7 +15,7 @@ LANGUAGE_NAMES = {
 class ExecuteRequest(BaseModel):
     source_code: str
     language_id: int
-    stdin: str = ""
+    stdin: str = Field("", max_length=10000)
 
     @field_validator("language_id")
     @classmethod

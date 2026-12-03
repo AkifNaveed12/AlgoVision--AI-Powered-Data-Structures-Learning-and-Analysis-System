@@ -1,11 +1,12 @@
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List
 
 
 class AIContext(BaseModel):
-    current_structure: Optional[str] = None
-    current_operation: Optional[str] = None
-    current_step: Optional[int] = None
+    # These reach the system prompt, so they are short labels only: no room for injected instructions.
+    current_structure: Optional[str] = Field(None, max_length=40, pattern=r"^[A-Za-z0-9 _\-]*$")
+    current_operation: Optional[str] = Field(None, max_length=40, pattern=r"^[A-Za-z0-9 _\-]*$")
+    current_step: Optional[int] = Field(None, ge=0, le=10000)
 
 
 class AIQueryRequest(BaseModel):

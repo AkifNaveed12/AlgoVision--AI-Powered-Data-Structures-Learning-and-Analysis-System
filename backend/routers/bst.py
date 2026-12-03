@@ -59,7 +59,7 @@ def bst_insert_endpoint(req: BSTInsertRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")
 
 
 @router.post("/search")
@@ -70,7 +70,7 @@ def bst_search_endpoint(req: BSTSearchRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")
 
 
 @router.post("/traversal")
@@ -81,7 +81,7 @@ def bst_traversal_endpoint(req: BSTTraversalRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")
 
 
 class BSTDeleteRequest(BaseModel):
@@ -103,4 +103,4 @@ def bst_delete_endpoint(req: BSTDeleteRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")

@@ -8,11 +8,19 @@ from backend.services.supabase_service import (
     get_user_attempts, save_report, get_reports, get_report_by_id
 )
 from backend.services.report_service import generate_full_report
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List
 
 class ReportRequest(BaseModel):
-    chart_images: Optional[List[str]] = []
+    # Base64 chart snapshots from the browser; a few, each well under 2 MB.
+    chart_images: Optional[List[str]] = Field(default_factory=list, max_length=4)
+
+    @field_validator("chart_images")
+    @classmethod
+    def small_images(cls, v):
+        if v and any(len(x) > 2_000_000 for x in v):
+            raise ValueError("A chart image is too large")
+        return v
 
 router = APIRouter()
 
@@ -22,7 +30,7 @@ os.makedirs(REPORTS_DIR, exist_ok=True)
 
 
 @router.post("/generate")
-async def generate_report(req: Optional[ReportRequest] = None, current_user=Depends(get_current_user)):
+def generate_report(req: Optional[ReportRequest] = None, current_user=Depends(get_current_user)):
     """Generate a PDF report for the current user."""
     user_id = str(current_user.id)
 
@@ -61,7 +69,7 @@ async def generate_report(req: Optional[ReportRequest] = None, current_user=Depe
 
 
 @router.get("/download/{report_id}")
-async def download_report(report_id: int, current_user=Depends(get_current_user)):
+def download_report(report_id: int, current_user=Depends(get_current_user)):
     """Download a specific PDF report (protected — only own reports)."""
     record = get_report_by_id(report_id)
     if not record:
@@ -84,7 +92,7 @@ async def download_report(report_id: int, current_user=Depends(get_current_user)
 
 
 @router.get("/list")
-async def list_reports(current_user=Depends(get_current_user)):
+def list_reports(current_user=Depends(get_current_user)):
     """List all reports for the current user."""
     reports = get_reports(str(current_user.id))
     return {"reports": reports}

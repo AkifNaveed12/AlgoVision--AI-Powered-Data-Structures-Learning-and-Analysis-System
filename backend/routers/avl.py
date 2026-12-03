@@ -79,7 +79,7 @@ def avl_insert_endpoint(req: AVLInsertRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")
 
 
 @router.post("/delete")
@@ -89,7 +89,7 @@ def avl_delete_endpoint(req: AVLDeleteRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")
 
 
 @router.post("/search")
@@ -99,7 +99,7 @@ def avl_search_endpoint(req: AVLSearchRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")
 
 
 @router.post("/traversal")
@@ -109,4 +109,4 @@ def avl_traversal_endpoint(req: AVLTraversalRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Something went wrong running that operation. Check the inputs and try again.")

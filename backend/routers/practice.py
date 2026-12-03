@@ -1,3 +1,4 @@
+import re
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from backend.models.practice_models import SubmitRequest, SubmitResponse
 from backend.services.supabase_service import (
@@ -9,9 +10,17 @@ from backend.services.groq_service import ask_tutor
 
 router = APIRouter()
 
+_SAMPLE_INPUT = re.compile(r"Input[^:\n]*:\s*(.*?)\s*\nOutput:", re.S)
+
+
+def sample_input(description: str) -> str:
+    """The test input is the last "Input: ... Output:" block of the problem text."""
+    found = _SAMPLE_INPUT.findall((description or "").replace("\r\n", "\n"))
+    return found[-1].strip() + "\n" if found else ""
+
 
 @router.get("/problems")
-async def list_problems():
+def list_problems():
     """List all practice problems (public — no auth required). Solution field excluded."""
     problems = get_all_problems()
     # Never return solution to frontend
@@ -30,7 +39,7 @@ async def list_problems():
 
 
 @router.get("/problems/{problem_id}")
-async def get_problem(problem_id: int):
+def get_problem(problem_id: int):
     """Get a single problem detail (public). Solution excluded."""
     problem = get_problem_by_id(problem_id)
     if not problem:
@@ -46,7 +55,7 @@ async def get_problem(problem_id: int):
 
 
 @router.post("/submit", response_model=SubmitResponse)
-async def submit(req: SubmitRequest, background_tasks: BackgroundTasks, current_user=Depends(get_current_user)):
+def submit(req: SubmitRequest, background_tasks: BackgroundTasks, current_user=Depends(get_current_user)):
     """Submit code for a practice problem. Executes via Judge0 and compares output."""
     problem = get_problem_by_id(req.problem_id)
     if not problem:
@@ -55,7 +64,8 @@ async def submit(req: SubmitRequest, background_tasks: BackgroundTasks, current_
     expected_output = (problem.get("expected_output") or "").strip()
 
     # Execute via Judge0
-    result = await compiler_service.execute_code(req.submitted_code, req.language_id)
+    # Feed the problem's sample input: every problem reads it from stdin.
+    result = compiler_service.execute_code(req.submitted_code, req.language_id, sample_input(problem["description"]))
     judge_status = result.get("status", "")
     stdout = result.get("stdout") or ""
     stderr = result.get("stderr")
@@ -70,7 +80,9 @@ async def submit(req: SubmitRequest, background_tasks: BackgroundTasks, current_
     elif judge_status == "Accepted" and stdout.strip() == expected_output:
         av_status = "Accepted"
         message = "Correct! Well done. 🎉"
-    elif judge_status == "Timeout":
+    elif judge_status == "Busy":
+        raise HTTPException(status_code=503, detail=result.get("stderr") or "The code runner is busy. Try again.")
+    elif judge_status in ("Timeout", "Time Limit Exceeded"):
         av_status = "Runtime Error"
         message = "Your code took too long to execute."
     else:
@@ -112,7 +124,7 @@ async def submit(req: SubmitRequest, background_tasks: BackgroundTasks, current_
 
 
 @router.get("/hint/{problem_id}")
-async def get_hint(problem_id: int, current_user=Depends(get_current_user)):
+def get_hint(problem_id: int, current_user=Depends(get_current_user)):
     """Get a progressive hint for a problem based on attempt history."""
     problem = get_problem_by_id(problem_id)
     if not problem:

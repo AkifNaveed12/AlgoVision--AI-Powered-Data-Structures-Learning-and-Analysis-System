@@ -9,7 +9,7 @@ function friendlyAuthError(message = '') {
   if (m.includes('invalid login') || m.includes('invalid email or password')) return 'Incorrect email or password.'
   if (m.includes('not confirmed')) return 'This email has not been confirmed yet.'
   if (m.includes('rate limit') || m.includes('too many')) return 'Too many attempts. Wait a minute and try again.'
-  if (m.includes('failed to fetch') || m.includes('network')) return 'Could not reach the server. Check your connection.'
+  if (m.includes('failed to fetch') || m.includes('network')) return 'Could not reach the sign-in service. Check your connection and try again in a moment.'
   return message || 'Something went wrong. Please try again.'
 }
 
@@ -53,7 +53,12 @@ export function AuthProvider({ children }) {
   }, [])
 
   const login = async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    let { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    // A dropped connection (busy network, auth server waking) gets one more try before we give up.
+    if (error && /fetch|network/i.test(error.message)) {
+      await new Promise((r) => setTimeout(r, 1500));
+      ({ data, error } = await supabase.auth.signInWithPassword({ email, password }))
+    }
     if (error) throw new Error(friendlyAuthError(error.message))
     setUser(data.user)
     return data
@@ -66,7 +71,6 @@ export function AuthProvider({ children }) {
     } catch (err) {
       const detail = err.response?.data?.detail
       if (err.response?.status === 409) throw new Error('An account with this email already exists. Try signing in.')
-      if (!err.response) throw new Error('The server is waking up or unreachable. Please try again in a few seconds.')
       throw new Error(typeof detail === 'string' ? detail : 'Could not create your account.')
     }
     return login(email, password)

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List
 
 
@@ -16,12 +16,12 @@ class ArrayInsertRequest(BaseModel):
 
 
 class ArrayDeleteRequest(BaseModel):
-    array: List[int]
+    array: List[int] = Field(..., max_length=50)
     index: int
 
 
 class ArraySearchRequest(BaseModel):
-    array: List[int]
+    array: List[int] = Field(..., max_length=50)
     value: int
 
 

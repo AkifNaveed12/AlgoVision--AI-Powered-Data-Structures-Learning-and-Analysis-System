@@ -1,3 +1,4 @@
+import re
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from fastapi.responses import Response
@@ -21,7 +22,7 @@ class SpeakRequest(BaseModel):
 
 
 @router.post("/query", response_model=AIQueryResponse)
-async def query(req: AIQueryRequest, current_user=Depends(get_current_user)):
+def query(req: AIQueryRequest, current_user=Depends(get_current_user)):
     """Ask the AI Tutor a question (protected). Optionally pass visualization context."""
     context = req.context.model_dump() if req.context else None
     return ask_tutor(req.question, context)
@@ -31,7 +32,8 @@ async def query(req: AIQueryRequest, current_user=Depends(get_current_user)):
 def narrate(req: NarrateRequest, current_user=Depends(get_current_user)):
     """Turn raw animation step messages into short spoken lines."""
     steps = [s.strip()[:240] or "Next step." for s in req.steps]
-    return {"lines": narrate_steps(req.topic, steps)}
+    topic = re.sub(r"[^A-Za-z0-9 _-]", "", req.topic)[:80] or "data structure operation"
+    return {"lines": narrate_steps(topic, steps)}
 
 
 @router.post("/speak")
@@ -41,9 +43,9 @@ def speak(req: SpeakRequest, current_user=Depends(get_current_user)):
 
 
 @router.post("/transcribe")
-async def transcribe(audio: UploadFile = File(...), current_user=Depends(get_current_user)):
+def transcribe(audio: UploadFile = File(...), current_user=Depends(get_current_user)):
     """Voice input for the tutor: recorded audio to text."""
-    data = await audio.read()
+    data = audio.file.read(MAX_AUDIO_BYTES + 1)
     if not data:
         raise HTTPException(status_code=400, detail="The recording was empty. Hold the mic button and speak.")
     if len(data) > MAX_AUDIO_BYTES:
