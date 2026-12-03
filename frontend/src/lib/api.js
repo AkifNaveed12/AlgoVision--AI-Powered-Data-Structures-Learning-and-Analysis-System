@@ -20,12 +20,38 @@ api.interceptors.request.use(async (config) => {
   return config
 })
 
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (error.response?.status === 401) {
+    const cfg = error.config || {}
+    const status = error.response?.status
+
+    if (status === 401) {
       await supabase.auth.signOut()
       if (!window.location.pathname.startsWith('/login')) window.location.href = '/login'
+      return Promise.reject(error)
+    }
+
+    // One quiet retry when the server is waking up or briefly overloaded. Only for
+    // requests that are safe to repeat: GETs, or a connection that never opened.
+    const neverConnected = !error.response && error.code === 'ERR_NETWORK'
+    const gateway = [502, 503, 504].includes(status) && (cfg.method === 'get' || status === 502)
+    if (!cfg._retried && (neverConnected || gateway)) {
+      cfg._retried = true
+      await wait(2500)
+      return api(cfg)
+    }
+
+    // Give every failure a sentence the page can show as-is.
+    if (status === 429) {
+      const secs = Number(error.response.headers?.['retry-after']) || 30
+      error.response.data = { detail: error.response.data?.detail || `Too many requests. Try again in ${secs} seconds.` }
+    } else if (!error.response) {
+      error.response = { status: 0, data: { detail: error.code === 'ECONNABORTED'
+        ? 'The server took too long to answer. It may be waking up; try again in a moment.'
+        : 'Could not reach the server. Check your connection and try again.' } }
     }
     return Promise.reject(error)
   }

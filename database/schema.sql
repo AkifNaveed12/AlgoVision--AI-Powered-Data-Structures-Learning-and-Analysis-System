@@ -158,8 +158,6 @@ CREATE POLICY "Users manage own attempts"
     ON practice_attempts FOR ALL
     USING (auth.uid() = user_id);
 
--- practice_problems: public read (no auth required)
-CREATE POLICY "Public read practice problems"
-    ON practice_problems FOR SELECT
-    TO anon, authenticated
-    USING (true);
+-- practice_problems: no browser policy on purpose. The API reads problems with
+-- the service key and strips solutions and expected outputs; a public SELECT
+-- policy would hand both to anyone holding the anon key from the frontend.

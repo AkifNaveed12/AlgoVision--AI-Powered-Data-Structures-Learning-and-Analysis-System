@@ -1,10 +1,29 @@
 from supabase import create_client, Client
 from fastapi import Header, HTTPException
 from datetime import datetime, timezone, timedelta
+import hashlib
+import threading
+import time
 
 from backend.config import settings
 
-supabase: Client = create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY)
+class _ClientPerThread:
+    """One Supabase client per worker thread.
+
+    Route handlers run in FastAPI's threadpool. A single shared client shares one
+    HTTP/2 connection across those threads, and under concurrent load requests
+    failed with broken pipes. Each thread now keeps its own client.
+    """
+    _local = threading.local()
+
+    def __getattr__(self, name):
+        client = getattr(self._local, "client", None)
+        if client is None:
+            client = self._local.client = create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY)
+        return getattr(client, name)
+
+
+supabase = _ClientPerThread()
 
 
 def new_auth_client() -> Client:
@@ -19,23 +38,43 @@ def new_auth_client() -> Client:
 
 # ─── Auth Helpers ────────────────────────────────────────────────────────────
 
-async def verify_token(token: str) -> dict:
-    """Verify Supabase JWT and return user object."""
+# Verified tokens are reused for a minute so each request does not cost a
+# round trip to Supabase. A revoked token can live on for at most that minute.
+_TOKEN_TTL = 60
+_token_cache: dict = {}
+_cache_lock = threading.Lock()
+
+
+def verify_token(token: str):
+    """Verify a Supabase JWT and return the user object."""
+    now = time.monotonic()
+    key = hashlib.sha256(token.encode()).hexdigest()
+    with _cache_lock:
+        hit = _token_cache.get(key)
+        if hit and now - hit[0] < _TOKEN_TTL:
+            return hit[1]
     try:
         user = supabase.auth.get_user(token)
-        if not user or not user.user:
-            raise HTTPException(status_code=401, detail="Invalid or expired token")
-        return user.user
-    except Exception as e:
+    except Exception:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
+    if not user or not user.user:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    with _cache_lock:
+        if len(_token_cache) > 5000:
+            _token_cache.clear()
+        _token_cache[key] = (now, user.user)
+    return user.user
 
 
-async def get_current_user(authorization: str = Header(...)) -> dict:
-    """FastAPI dependency: extracts and verifies Bearer token."""
-    if not authorization.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Authorization header must start with Bearer")
-    token = authorization[7:]
-    return await verify_token(token)
+def get_current_user(authorization: str = Header(...)):
+    """FastAPI dependency: extracts and verifies the Bearer token.
+
+    A plain def on purpose: FastAPI runs it in the threadpool, so the blocking
+    Supabase call never stalls the event loop.
+    """
+    if not authorization.startswith("Bearer ") or len(authorization) > 4096:
+        raise HTTPException(status_code=401, detail="Sign in again to continue")
+    return verify_token(authorization[7:])
 
 
 # ─── User Profile ─────────────────────────────────────────────────────────────
@@ -87,10 +126,16 @@ def get_algorithm_runs_by_names(user_id: str, algorithms: list) -> list:
 
 # ─── Practice ─────────────────────────────────────────────────────────────────
 
+_problems = (0.0, [])
+
+
 def get_all_problems() -> list:
-    """Fetch all practice problems (public)."""
-    result = supabase.table("practice_problems").select("*").order("id").execute()
-    return result.data or []
+    """All practice problems, re-read at most every five minutes (the set rarely changes)."""
+    global _problems
+    if time.monotonic() - _problems[0] > 300 or not _problems[1]:
+        result = supabase.table("practice_problems").select("*").order("id").execute()
+        _problems = (time.monotonic(), result.data or [])
+    return _problems[1]
 
 
 def get_problem_by_id(problem_id: int) -> dict:

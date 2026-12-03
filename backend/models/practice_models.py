@@ -1,5 +1,5 @@
-from pydantic import BaseModel
-from typing import Optional, List, Any
+from pydantic import BaseModel, Field
+from typing import Optional, List, Any, Literal
 
 
 class ProblemSummary(BaseModel):
@@ -20,9 +20,9 @@ class ProblemDetail(BaseModel):
 
 
 class SubmitRequest(BaseModel):
-    problem_id: int
-    submitted_code: str
-    language_id: int = 71
+    problem_id: int = Field(..., ge=1)
+    submitted_code: str = Field(..., min_length=1, max_length=10000)
+    language_id: Literal[71, 54, 62, 63, 50] = 71
 
 
 class SubmitResponse(BaseModel):

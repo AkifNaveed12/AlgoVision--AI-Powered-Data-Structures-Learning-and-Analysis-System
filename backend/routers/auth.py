@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import logging
 from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel, Field
 from backend.models.auth_models import SignupRequest, LoginRequest, UserResponse, AuthResponse
@@ -7,6 +8,7 @@ from backend.services.supabase_service import (
 )
 
 router = APIRouter()
+log = logging.getLogger("algovision.auth")
 
 
 def _is_duplicate(err: str) -> bool:
@@ -27,7 +29,7 @@ def _user_payload(user, profile: dict) -> dict:
 
 
 @router.post("/signup")
-async def signup(req: SignupRequest):
+def signup(req: SignupRequest):
     """Register a new user. Accounts are created pre-confirmed so users can sign in immediately."""
     if len(req.password) < 6:
         raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
@@ -42,7 +44,8 @@ async def signup(req: SignupRequest):
     except Exception as e:
         if _is_duplicate(str(e)):
             raise HTTPException(status_code=409, detail="An account with this email already exists")
-        raise HTTPException(status_code=400, detail=f"Signup failed: {e}")
+        log.warning("Signup failed: %s", e)
+        raise HTTPException(status_code=400, detail="Could not create the account. Check the email address and try again.")
 
     if not res or not res.user:
         raise HTTPException(status_code=400, detail="Signup failed")
@@ -61,7 +64,7 @@ async def signup(req: SignupRequest):
 
 
 @router.post("/login", response_model=AuthResponse)
-async def login(req: LoginRequest):
+def login(req: LoginRequest):
     """Authenticate and return the Supabase session tokens."""
     try:
         res = new_auth_client().auth.sign_in_with_password({"email": req.email, "password": req.password})
@@ -71,7 +74,8 @@ async def login(req: LoginRequest):
             raise HTTPException(status_code=400, detail="Invalid email or password")
         if "not confirmed" in err:
             raise HTTPException(status_code=400, detail="Email not confirmed")
-        raise HTTPException(status_code=400, detail=f"Login failed: {e}")
+        log.warning("Login failed: %s", e)
+        raise HTTPException(status_code=400, detail="Could not sign in right now. Try again.")
 
     if not res.session:
         raise HTTPException(status_code=400, detail="Invalid email or password")
@@ -85,7 +89,7 @@ async def login(req: LoginRequest):
 
 
 @router.get("/me", response_model=UserResponse)
-async def get_me(current_user=Depends(get_current_user)):
+def get_me(current_user=Depends(get_current_user)):
     """Return current user's profile (protected)."""
     return _user_payload(current_user, get_user_profile(str(current_user.id)))
 
@@ -95,7 +99,7 @@ class ProfileUpdate(BaseModel):
 
 
 @router.get("/profile")
-async def get_profile(current_user=Depends(get_current_user)):
+def get_profile(current_user=Depends(get_current_user)):
     """Profile page data: identity, totals and a year of practice submissions.
 
     The client buckets submissions by its own local day for the heatmap and streak,
@@ -106,18 +110,12 @@ async def get_profile(current_user=Depends(get_current_user)):
     profile = get_user_profile(uid)
     since = (datetime.now(timezone.utc) - timedelta(days=372)).isoformat()
 
+    # One read of the student's submissions serves the map, the solved list and the totals.
     attempts = (
         supabase.table("practice_attempts").select("problem_id,status,attempted_at")
-        .eq("user_id", uid).gte("attempted_at", since).order("attempted_at").execute().data or []
+        .eq("user_id", uid).order("attempted_at").execute().data or []
     )
-    accepted = (
-        supabase.table("practice_attempts").select("problem_id,attempted_at")
-        .eq("user_id", uid).eq("status", "Accepted").order("attempted_at", desc=True).execute().data or []
-    )
-    total_attempts = (
-        supabase.table("practice_attempts").select("id", count="exact")
-        .eq("user_id", uid).limit(1).execute().count or 0
-    )
+    accepted = [a for a in reversed(attempts) if a["status"] == "Accepted"]
     runs = (
         supabase.table("algorithm_runs").select("id", count="exact")
         .eq("user_id", uid).limit(1).execute().count or 0
@@ -141,18 +139,18 @@ async def get_profile(current_user=Depends(get_current_user)):
         "created_at": str(current_user.created_at) if current_user.created_at else None,
         "stats": {
             "runs": runs,
-            "attempts": total_attempts,
+            "attempts": len(attempts),
             "accepted": len(accepted),
             "solved": len(solved),
             "problems_total": len(problems),
         },
         "solved": solved,
-        "activity": attempts,
+        "activity": [a for a in attempts if a["attempted_at"] >= since],
     }
 
 
 @router.patch("/profile")
-async def update_profile(req: ProfileUpdate, current_user=Depends(get_current_user)):
+def update_profile(req: ProfileUpdate, current_user=Depends(get_current_user)):
     """Change the display name, in both public.users and the auth metadata."""
     name = req.full_name.strip()
     if not name:

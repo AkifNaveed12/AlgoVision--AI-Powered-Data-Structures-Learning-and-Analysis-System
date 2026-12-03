@@ -14,7 +14,8 @@ class Settings(BaseSettings):
     JUDGE0_HOST: str = "judge0-ce.p.rapidapi.com"
     APP_HOST: str = "0.0.0.0"
     APP_PORT: int = 8000
-    DEBUG: bool = True
+    DEBUG: bool = False
+    ALLOWED_ORIGINS: str = "https://algo-vision-ai-powered-data-structu.vercel.app,http://localhost:5173,http://localhost:5180"
     SECRET_KEY: str = "changeme"
 
     class Config:
