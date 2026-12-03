@@ -1,170 +1,117 @@
-import { useState, useRef, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUp, MessageCircleQuestion } from 'lucide-react'
 import api from '../lib/api'
+import Markdown from './Markdown'
+import { LogoMark } from './ui'
 
-export default function AIChat({ initialContext = null }) {
-  const [messages, setMessages] = useState([
-    { role: 'assistant', content: 'Hello! I am your AI Tutor. Ask me anything about data structures, algorithms, or the code you are working on.' }
-  ])
+const GREETING = 'Ask me about any data structure, algorithm or piece of code you are working on. I explain step by step, with complexity and a small example.'
+
+export default function AIChat({ initialContext = null, suggestions = [] }) {
+  const [messages, setMessages] = useState([{ role: 'assistant', content: GREETING }])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [followUps, setFollowUps] = useState([])
-  const messagesEndRef = useRef(null)
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }
+  const scroller = useRef(null)
+  const inputRef = useRef(null)
 
   useEffect(() => {
-    scrollToBottom()
+    const el = scroller.current
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [messages, loading, followUps])
 
   const handleSend = async (text) => {
-    if (!text.trim()) return
-
-    const newMsgs = [...messages, { role: 'user', content: text }]
-    setMessages(newMsgs)
+    if (!text.trim() || loading) return
+    const next = [...messages, { role: 'user', content: text.trim() }]
+    setMessages(next)
     setInput('')
     setFollowUps([])
     setLoading(true)
-
     try {
-      const res = await api.post('/ai/query', { 
-        question: text,
-        context: initialContext
-      })
-      
-      setMessages([...newMsgs, { role: 'assistant', content: res.data.answer }])
+      const res = await api.post('/ai/query', { question: text.trim(), context: initialContext })
+      setMessages([...next, { role: 'assistant', content: res.data.answer }])
       setFollowUps(res.data.follow_up_questions || [])
     } catch (err) {
-      setMessages([...newMsgs, { 
-        role: 'assistant', 
-        content: `Error: ${err.response?.data?.detail || 'Could not reach AI Tutor. Please try again.'}`,
-        isError: true 
+      setMessages([...next, {
+        role: 'assistant',
+        content: err.response?.data?.detail || 'The tutor could not be reached. If the site was idle, the server may still be waking up; send your question again in a few seconds.',
+        isError: true,
       }])
     } finally {
       setLoading(false)
+      inputRef.current?.focus()
     }
   }
 
-  // Very basic markdown parsing for code blocks and bold text
-  const renderMessage = (content) => {
-    const parts = content.split(/(```[\s\S]*?```)/g)
-    
-    return parts.map((part, i) => {
-      if (part.startsWith('```')) {
-        const code = part.replace(/```[a-z]*\n?/i, '').replace(/```$/, '')
-        return (
-          <div key={i} className="bg-slate-900 border border-slate-700 rounded-md p-3 my-2 overflow-x-auto font-mono text-xs">
-            <pre className="text-slate-300">{code}</pre>
-          </div>
-        )
-      }
-      
-      // Handle bold **text**
-      const boldParts = part.split(/(\*\*.*?\*\*)/g)
-      return (
-        <span key={i}>
-          {boldParts.map((bp, j) => {
-            if (bp.startsWith('**') && bp.endsWith('**')) {
-              return <strong key={j} className="text-white font-semibold">{bp.slice(2, -2)}</strong>
-            }
-            return bp
-          })}
-        </span>
-      )
-    })
-  }
+  const fresh = messages.length === 1
 
   return (
-    <div className="flex flex-col h-[600px] card p-0 overflow-hidden bg-slate-800/50">
-      {/* Header */}
-      <div className="bg-slate-800 border-b border-slate-700 px-4 py-3 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-xl">🤖</div>
-        <div>
-          <h3 className="font-semibold text-white leading-tight">AlgoVision AI Tutor</h3>
-          <p className="text-xs text-emerald-400">Powered by LLaMA 3 70B</p>
-        </div>
-      </div>
-
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+    <div className="sheet flex flex-col h-[min(42rem,calc(100vh-15rem))] min-h-[28rem] overflow-hidden">
+      <div ref={scroller} className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5" aria-live="polite">
         {messages.map((msg, i) => (
-          <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-              msg.role === 'user' 
-                ? 'bg-blue-600 text-white rounded-tr-sm' 
-                : msg.isError 
-                  ? 'bg-red-900/50 border border-red-800 text-red-200 rounded-tl-sm'
-                  : 'bg-slate-700 text-slate-200 rounded-tl-sm border border-slate-600/50 shadow-sm'
-            }`}>
-              {renderMessage(msg.content)}
+          msg.role === 'user' ? (
+            <div key={i} className="flex justify-end">
+              <div className="max-w-[85%] bg-ink text-paper rounded-[4px] px-4 py-2.5 text-[0.95rem] leading-relaxed whitespace-pre-wrap">{msg.content}</div>
             </div>
-          </div>
-        ))}
-        
-        {loading && (
-          <div className="flex justify-start">
-            <div className="bg-slate-700 rounded-2xl rounded-tl-sm px-4 py-3 border border-slate-600/50">
-              <div className="flex gap-1.5">
-                <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+          ) : (
+            <div key={i} className="flex gap-3 items-start">
+              <LogoMark size={28} />
+              <div className={`min-w-0 max-w-[92%] ${msg.isError ? 'notice notice-error' : ''}`}>
+                <Markdown content={msg.content} />
               </div>
+            </div>
+          )
+        ))}
+
+        {fresh && suggestions.length > 0 && (
+          <div className="pl-10">
+            <p className="label">Try one of these</p>
+            <div className="flex flex-col gap-2 items-start">
+              {suggestions.map((s) => (
+                <button key={s} type="button" onClick={() => handleSend(s)} className="text-left text-[0.92rem] bg-paper hover:bg-kraft border border-line rounded-[3px] px-3 py-2 transition-colors duration-150 inline-flex items-start gap-2">
+                  <MessageCircleQuestion size={16} className="mt-0.5 shrink-0 text-ash" aria-hidden="true" /> {s}
+                </button>
+              ))}
             </div>
           </div>
         )}
-        <div ref={messagesEndRef} />
+
+        {loading && (
+          <div className="flex gap-3 items-center" role="status">
+            <LogoMark size={28} />
+            <span className="flex gap-1" aria-label="The tutor is thinking">
+              {[0, 1, 2].map((d) => <span key={d} className="w-2 h-2 rounded-full bg-kraft-dark animate-pulse" style={{ animationDelay: `${d * 180}ms` }} />)}
+            </span>
+          </div>
+        )}
+
+        {followUps.length > 0 && !loading && (
+          <div className="pl-10 flex flex-wrap gap-2">
+            {followUps.map((q) => (
+              <button key={q} type="button" onClick={() => handleSend(q)} className="text-left text-[0.86rem] bg-kraft hover:bg-kraft-deep rounded-[3px] px-3 py-1.5 transition-colors duration-150">{q}</button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Follow Ups */}
-      {followUps.length > 0 && !loading && (
-        <div className="px-4 pb-2 flex flex-wrap gap-2">
-          {followUps.map((q, i) => (
-            <button
-              key={i}
-              onClick={() => handleSend(q)}
-              className="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 text-blue-300 px-3 py-1.5 rounded-full transition-colors text-left"
-            >
-              {q}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Input */}
-      <div className="p-4 bg-slate-800 border-t border-slate-700">
-        <form 
-          onSubmit={(e) => { e.preventDefault(); handleSend(input); }}
-          className="flex items-end gap-2 bg-slate-900 border border-slate-600 rounded-xl p-1 focus-within:ring-2 focus-within:ring-blue-500 transition-all"
-        >
+      <form onSubmit={(e) => { e.preventDefault(); handleSend(input) }} className="border-t border-line bg-paper p-3 sm:p-4">
+        <div className="flex items-end gap-2 bg-sheet border border-line rounded-[4px] p-1.5 focus-within:border-ink transition-colors">
+          <label htmlFor="tutor-input" className="sr-only">Your question</label>
           <textarea
+            id="tutor-input"
+            ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault()
-                handleSend(input)
-              }
-            }}
-            placeholder="Ask a question..."
-            className="flex-1 bg-transparent text-sm text-white px-3 py-2 max-h-32 resize-none focus:outline-none"
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(input) } }}
+            placeholder="Why is quicksort O(n²) in the worst case?"
             rows={1}
-            style={{ minHeight: '40px' }}
+            className="flex-1 bg-transparent px-2.5 py-2 text-[0.95rem] max-h-32 min-h-[2.5rem] resize-none focus:outline-none"
           />
-          <button 
-            type="submit"
-            disabled={!input.trim() || loading}
-            className="p-2 mb-0.5 mr-0.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition-colors disabled:opacity-50 disabled:hover:bg-blue-600"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-            </svg>
+          <button type="submit" disabled={!input.trim() || loading} className="w-10 h-10 shrink-0 rounded-[3px] bg-signal text-ink flex items-center justify-center hover:bg-[#f06a36] transition-colors disabled:opacity-40" aria-label="Send question">
+            <ArrowUp size={19} />
           </button>
-        </form>
-        <div className="text-center mt-2">
-          <span className="text-[10px] text-slate-500">Press Enter to send, Shift+Enter for new line</span>
         </div>
-      </div>
+        <p className="text-[0.75rem] text-ash mt-1.5 px-1">Enter sends · Shift+Enter adds a line</p>
+      </form>
     </div>
   )
 }

@@ -1,69 +1,48 @@
+import { Rows3 } from 'lucide-react'
+import { TONES, legendFor } from './tones'
+import { EmptyStage, Legend } from '../ui'
+
+function toneFor(state, idx, val) {
+  if (state.highlight !== idx) return 'idle'
+  if (state.operation === 'found') return 'found'
+  if (state.new_value !== undefined && val === state.new_value) return 'found'
+  if (state.operation === 'delete' || state.operation === 'not_found') return 'removed'
+  if (state.operation === 'compare') return 'compare'
+  return 'active'
+}
+
 export default function ArrayVisualizer({ state }) {
   if (!state || !state.elements) {
-    return (
-      <div className="flex items-center justify-center h-64 border-2 border-dashed border-slate-700 rounded-xl">
-        <p className="text-slate-500">Run an operation to see the array visualization</p>
-      </div>
-    )
+    return <EmptyStage icon={Rows3} title="Nothing on the stage yet">Choose an operation and press Run to lay the array out cell by cell.</EmptyStage>
   }
 
   return (
-    <div className="w-full flex flex-col items-center justify-center min-h-64 p-8">
-      <div className="flex flex-wrap justify-center gap-2 max-w-4xl">
+    <div className="w-full flex flex-col items-center gap-7 px-4 py-8">
+      <ol className="flex flex-wrap justify-center gap-2.5 max-w-4xl" aria-label="Array cells">
         {state.elements.map((val, idx) => {
-          const isHighlighted = state.highlight === idx
-          const isTarget = state.operation === 'target' && isHighlighted
-          const isFound = state.operation === 'found' && isHighlighted
-          const isNew = state.new_value !== undefined && val === state.new_value && isHighlighted
-
-          // Determine box color
-          let bgColor = 'bg-slate-800'
-          let borderColor = 'border-slate-600'
-          let textColor = 'text-slate-200'
-
-          if (isHighlighted) {
-            if (isFound || isNew) {
-              bgColor = 'bg-emerald-900/50'
-              borderColor = 'border-emerald-500'
-              textColor = 'text-emerald-400'
-            } else if (state.operation === 'delete') {
-              bgColor = 'bg-red-900/50'
-              borderColor = 'border-red-500'
-              textColor = 'text-red-400'
-            } else if (state.operation === 'compare') {
-              bgColor = 'bg-yellow-900/50'
-              borderColor = 'border-yellow-500'
-              textColor = 'text-yellow-400'
-            } else {
-              bgColor = 'bg-blue-900/50'
-              borderColor = 'border-blue-500'
-              textColor = 'text-blue-400'
-            }
-          }
-
+          const tone = TONES[toneFor(state, idx, val)]
+          const isOn = state.highlight === idx
           return (
-            <div key={`${idx}-${val !== null ? val : 'null'}`} className="flex flex-col items-center">
+            <li key={`${idx}-${val ?? 'empty'}`} className="flex flex-col items-center gap-1.5">
               <div
-                className={`array-box w-14 h-14 flex items-center justify-center text-lg font-bold rounded border-2 shadow-sm ${bgColor} ${borderColor} ${textColor} ${isHighlighted ? 'highlighted pulse-glow' : ''}`}
+                className={`w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center rounded-[3px] font-mono text-[1.15rem] font-semibold tabular transition-[transform,box-shadow,background-color] duration-300 ease-out ${isOn ? '-translate-y-1.5 shadow-lift-hi' : 'shadow-press'}`}
+                style={{ background: tone.fill, color: tone.text, border: `1.5px ${tone.dash ? 'dashed' : 'solid'} ${tone.stroke}` }}
               >
-                {val !== null ? val : ''}
+                {val ?? ''}
               </div>
-              <span className="text-xs text-slate-500 mt-2 font-mono">{idx}</span>
-            </div>
+              <span className="font-mono text-[0.75rem] text-ash tabular">[{idx}]</span>
+            </li>
           )
         })}
-      </div>
+      </ol>
 
-      <div className="mt-8 text-center min-h-8">
-        <p className="text-lg text-slate-300 font-medium animate-fadeIn key={state.message}">
-          {state.message || 'Ready'}
-        </p>
+      <div className="text-center min-h-[3rem]">
+        <p key={state.message} className="step-caption animate-register">{state.message || 'Ready'}</p>
         {state.comparison_value !== undefined && state.operation === 'compare' && (
-          <p className="text-sm text-yellow-400/80 mt-1">
-            Comparing with target: {state.comparison_value}
-          </p>
+          <p className="muted text-[0.85rem] mt-2">Target value: <span className="font-mono text-ink">{state.comparison_value}</span></p>
         )}
       </div>
+      <Legend items={legendFor('active', 'compare', 'found', 'removed')} />
     </div>
   )
 }

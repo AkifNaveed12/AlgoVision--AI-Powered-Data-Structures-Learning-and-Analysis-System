@@ -1,51 +1,73 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { Suspense, lazy, useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { warmUpBackend } from './lib/api'
 import Navbar from './components/Navbar'
+import { LogoMark } from './components/ui'
 
-// Pages
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
-import Visualizer from './pages/Visualizer'
-import Compiler from './pages/Compiler'
-import AITutor from './pages/AITutor'
-import Practice from './pages/Practice'
-import Performance from './pages/Performance'
-import Reports from './pages/Reports'
-import TreesGraphs from './pages/TreesGraphs'
-import SortingSearch from './pages/SortingSearch'
+// Workspace pages load on demand so the landing page stays light.
+const Visualizer = lazy(() => import('./pages/Visualizer'))
+const Compiler = lazy(() => import('./pages/Compiler'))
+const AITutor = lazy(() => import('./pages/AITutor'))
+const Practice = lazy(() => import('./pages/Practice'))
+const Performance = lazy(() => import('./pages/Performance'))
+const Reports = lazy(() => import('./pages/Reports'))
+const TreesGraphs = lazy(() => import('./pages/TreesGraphs'))
+const SortingSearch = lazy(() => import('./pages/SortingSearch'))
+
+function Loading() {
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 h-[70vh]" role="status">
+      <LogoMark size={40} />
+      <p className="muted text-[0.9rem]">Loading your workspace…</p>
+    </div>
+  )
+}
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
-  if (loading) return (
-    <div className="flex items-center justify-center h-screen bg-slate-900">
-      <div className="flex flex-col items-center gap-4">
-        <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-slate-400 text-sm">Loading AlgoVision...</p>
-      </div>
-    </div>
-  )
-  if (!user) return <Navigate to="/login" replace />
+  const location = useLocation()
+  if (loading) return <Loading />
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
   return children
 }
 
+// Signed-in visitors skip the landing and auth pages.
+function PublicOnly({ children }) {
+  const { user, loading } = useAuth()
+  if (loading) return <Loading />
+  if (user) return <Navigate to="/visualizer" replace />
+  return children
+}
+
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => { if (!hash) window.scrollTo(0, 0) }, [pathname, hash])
+  return null
+}
+
 function AppRoutes() {
+  const p = (el) => <ProtectedRoute><Suspense fallback={<Loading />}>{el}</Suspense></ProtectedRoute>
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100">
+    <div className="min-h-screen bg-paper text-ink">
+      <ScrollToTop />
       <Navbar />
-      <main>
+      <main id="main">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/visualizer" element={<ProtectedRoute><Visualizer /></ProtectedRoute>} />
-          <Route path="/trees-graphs" element={<ProtectedRoute><TreesGraphs /></ProtectedRoute>} />
-          <Route path="/sorting" element={<ProtectedRoute><SortingSearch /></ProtectedRoute>} />
-          <Route path="/compiler" element={<ProtectedRoute><Compiler /></ProtectedRoute>} />
-          <Route path="/ai-tutor" element={<ProtectedRoute><AITutor /></ProtectedRoute>} />
-          <Route path="/practice" element={<ProtectedRoute><Practice /></ProtectedRoute>} />
-          <Route path="/performance" element={<ProtectedRoute><Performance /></ProtectedRoute>} />
-          <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
+          <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
+          <Route path="/signup" element={<PublicOnly><Signup /></PublicOnly>} />
+          <Route path="/visualizer" element={p(<Visualizer />)} />
+          <Route path="/trees-graphs" element={p(<TreesGraphs />)} />
+          <Route path="/sorting" element={p(<SortingSearch />)} />
+          <Route path="/compiler" element={p(<Compiler />)} />
+          <Route path="/ai-tutor" element={p(<AITutor />)} />
+          <Route path="/practice" element={p(<Practice />)} />
+          <Route path="/performance" element={p(<Performance />)} />
+          <Route path="/reports" element={p(<Reports />)} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
@@ -54,6 +76,7 @@ function AppRoutes() {
 }
 
 export default function App() {
+  useEffect(() => { warmUpBackend() }, [])
   return (
     <BrowserRouter>
       <AuthProvider>

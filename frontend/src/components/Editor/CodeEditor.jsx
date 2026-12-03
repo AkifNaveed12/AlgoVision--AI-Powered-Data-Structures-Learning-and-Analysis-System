@@ -1,50 +1,51 @@
-import { useState, useRef, useEffect } from 'react'
+import { useRef } from 'react'
 
-export default function CodeEditor({ code, onChange, language }) {
-  const [lines, setLines] = useState(1)
-  const textareaRef = useRef(null)
-
-  useEffect(() => {
-    setLines(code.split('\n').length)
-  }, [code])
+/**
+ * Plain textarea editor with a line gutter. Tab indents 4 spaces;
+ * press Esc first to let Tab move focus out. Ctrl/Cmd+Enter calls onRun.
+ */
+export default function CodeEditor({ code, onChange, language, onRun, minRows = 16, label = 'Code editor' }) {
+  const ref = useRef(null)
+  const escaped = useRef(false)
+  const lines = Math.max(code.split('\n').length, minRows)
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Tab') {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); onRun?.(); return }
+    if (e.key === 'Escape') { escaped.current = true; return }
+    if (e.key === 'Tab' && !escaped.current && !e.shiftKey) {
       e.preventDefault()
-      const start = e.target.selectionStart
-      const end = e.target.selectionEnd
-      const newCode = code.substring(0, start) + '    ' + code.substring(end)
-      onChange(newCode)
-      
-      // Setup cursor position after render
-      setTimeout(() => {
-        if (textareaRef.current) {
-          textareaRef.current.selectionStart = textareaRef.current.selectionEnd = start + 4
-        }
-      }, 0)
+      const { selectionStart: start, selectionEnd: end } = e.target
+      onChange(code.substring(0, start) + '    ' + code.substring(end))
+      requestAnimationFrame(() => { if (ref.current) ref.current.selectionStart = ref.current.selectionEnd = start + 4 })
+      return
     }
+    escaped.current = false
   }
 
-  // Generate line numbers array
-  const lineNumbers = Array.from({ length: Math.max(lines, 10) }, (_, i) => i + 1)
-
   return (
-    <div className="flex bg-slate-900 border border-slate-700 rounded-lg overflow-hidden font-mono text-sm shadow-inner relative group">
-      {/* Line Numbers */}
-      <div className="bg-slate-800/80 text-slate-500 text-right select-none py-4 px-3 border-r border-slate-700 min-w-12 h-full flex flex-col">
-        {lineNumbers.map(n => <div key={n} className="leading-6">{n}</div>)}
+    <div className="code-surface overflow-hidden">
+      <div className="flex items-center justify-between px-4 h-9 border-b border-white/10 text-[0.75rem] text-[#b9b2a4]">
+        <span className="font-mono">{language}</span>
+        <span className="hidden sm:inline font-sans">Tab indents · Esc then Tab leaves · Ctrl+Enter runs</span>
       </div>
-      
-      {/* Textarea */}
-      <textarea
-        ref={textareaRef}
-        value={code}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={handleKeyDown}
-        spellCheck="false"
-        className="flex-1 bg-transparent text-slate-200 p-4 leading-6 focus:outline-none resize-none whitespace-pre overflow-auto"
-        style={{ minHeight: '300px' }}
-      />
+      <div className="flex max-h-[34rem] overflow-auto">
+        <div className="select-none text-right py-3.5 pl-3 pr-3 text-[#8a8375] border-r border-white/10 sticky left-0 bg-ink" aria-hidden="true">
+          {Array.from({ length: lines }, (_, i) => <div key={i}>{i + 1}</div>)}
+        </div>
+        <textarea
+          ref={ref}
+          value={code}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          spellCheck="false"
+          autoCapitalize="off"
+          autoCorrect="off"
+          aria-label={label}
+          rows={lines}
+          className="flex-1 min-w-0 bg-transparent text-[#efe9dd] py-3.5 px-4 leading-6 resize-none whitespace-pre overflow-x-auto overflow-y-hidden focus:outline-none"
+          style={{ caretColor: '#eb5e28', tabSize: 4 }}
+        />
+      </div>
     </div>
   )
 }

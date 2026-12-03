@@ -10,10 +10,16 @@
     "lint": "eslint src --ext js,jsx --report-unused-disable-directives"
   },
   "dependencies": {
+    "@fontsource-variable/big-shoulders-display": "^5.3.0",
+    "@fontsource-variable/big-shoulders-stencil-display": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.0",
+    "@gsap/react": "^2.1.2",
     "@hookform/resolvers": "^7.0.5",
     "@supabase/supabase-js": "^2.43.4",
     "axios": "^1.7.2",
     "chart.js": "^4.4.3",
+    "gsap": "^3.15.1",
     "lucide-react": "^1.71.0",
     "react": "^18.3.1",
     "react-chartjs-2": "^5.2.0",
