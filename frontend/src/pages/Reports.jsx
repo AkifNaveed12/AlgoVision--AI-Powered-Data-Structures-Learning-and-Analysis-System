@@ -52,15 +52,8 @@ export default function Reports() {
       const res = await api.post('/report/generate', { chart_images })
       await fetchReports()
       
-      // Auto download
-      const baseURL = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
-      const token = localStorage.getItem('access_token')
-      
+      // Auto download (fetched as a blob so the auth header is sent)
       const link = document.createElement('a')
-      link.href = `${baseURL}${res.data.download_url}`
-      // Send token via query or cookie doesn't work easily for raw <a> tag in protected routes if cookies aren't used.
-      // So we fetch as blob.
-      
       const blobRes = await api.get(res.data.download_url, { responseType: 'blob' })
       const url = window.URL.createObjectURL(new Blob([blobRes.data]))
       link.href = url

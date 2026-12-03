@@ -106,25 +106,9 @@ export default function Signup() {
     setSuccessMessage('')
     try {
       await signup(data.email, data.password, data.full_name || '')
-      setSuccessMessage(
-        'Account created! Check your email for a confirmation link, then sign in.'
-      )
-      setTimeout(() => navigate('/login'), 4000)
+      navigate('/visualizer')
     } catch (err) {
-      const detail = err.response?.data?.detail
-      if (typeof detail === 'string') {
-        if (detail.toLowerCase().includes('already registered') || detail.toLowerCase().includes('already been registered')) {
-          setServerError('This email is already registered. Try signing in instead.')
-        } else if (detail.toLowerCase().includes('signup failed')) {
-          setServerError(
-            'Account creation failed. This may be a temporary issue — please try again or use a different email.'
-          )
-        } else {
-          setServerError(detail)
-        }
-      } else {
-        setServerError('Account creation failed. Please try again.')
-      }
+      setServerError(err.message)
     }
   }
 

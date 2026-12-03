@@ -78,6 +78,13 @@ def _resolve_cmd(template: list[str], file: str, exe: str, dir_: str) -> list[st
     ]
 
 
+# User code must not see the server's secrets (Supabase service key, Groq key).
+_SANDBOX_ENV = {
+    k: v for k, v in os.environ.items()
+    if k.upper() in {"PATH", "SYSTEMROOT", "TEMP", "TMP", "HOME", "LANG", "JAVA_HOME", "PATHEXT", "COMSPEC"}
+}
+
+
 def _run_subprocess(cmd: list[str], stdin_data: str, timeout: int, cwd: str = None) -> dict:
     """Run a command, capture stdout/stderr, enforce timeout."""
     start = time.perf_counter()
@@ -89,6 +96,7 @@ def _run_subprocess(cmd: list[str], stdin_data: str, timeout: int, cwd: str = No
             text=True,
             timeout=timeout,
             cwd=cwd,
+            env=_SANDBOX_ENV,
         )
         elapsed = time.perf_counter() - start
         return {

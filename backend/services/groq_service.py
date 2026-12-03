@@ -13,6 +13,7 @@ Rules:
 - If asked about code, provide working Python examples
 - Keep responses under 200 words unless a detailed explanation is requested
 - Always relate your answer back to the data structure the student is currently studying
+- Format with plain markdown only (bold, bullet lists, fenced code). Never use LaTeX; write complexity as O(log n)
 
 Current context: {context}"""
 

@@ -7,6 +7,16 @@ from backend.config import settings
 supabase: Client = create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY)
 
 
+def new_auth_client() -> Client:
+    """A throwaway client for user sign-in/sign-up.
+
+    Signing in on the shared service-role client would replace its auth header
+    with the user's JWT, so every later DB query from any request would run
+    as that user under RLS.
+    """
+    return create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY)
+
+
 # ─── Auth Helpers ────────────────────────────────────────────────────────────
 
 async def verify_token(token: str) -> dict:
@@ -32,8 +42,8 @@ async def get_current_user(authorization: str = Header(...)) -> dict:
 
 def get_user_profile(user_id: str) -> dict:
     """Fetch public.users row for the given UUID."""
-    result = supabase.table("users").select("*").eq("id", user_id).single().execute()
-    return result.data if result.data else {}
+    result = supabase.table("users").select("*").eq("id", user_id).limit(1).execute()
+    return result.data[0] if result.data else {}
 
 
 def update_user_full_name(user_id: str, full_name: str) -> dict:
