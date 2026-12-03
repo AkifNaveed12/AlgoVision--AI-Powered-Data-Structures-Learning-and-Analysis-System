@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useCallback, useContext, useState, useEffect } from 'react'
 import supabase from '../lib/supabaseClient'
 import api from '../lib/api'
 
@@ -13,9 +13,32 @@ function friendlyAuthError(message = '') {
   return message || 'Something went wrong. Please try again.'
 }
 
+function displayName(user, profile) {
+  if (!user) return ''
+  const meta = user.user_metadata || {}
+  return profile?.full_name || meta.full_name || meta.name || user.email.split('@')[0]
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [profile, setProfile] = useState(null)
+
+  const refreshProfile = useCallback(async () => {
+    try {
+      const { data } = await api.get('/auth/profile')
+      setProfile(data)
+      return data
+    } catch {
+      return null // the header falls back to the session's own name
+    }
+  }, [])
+
+  const userId = user?.id
+  useEffect(() => {
+    setProfile(null)
+    if (userId) refreshProfile()
+  }, [userId, refreshProfile])
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -49,13 +72,22 @@ export function AuthProvider({ children }) {
     return login(email, password)
   }
 
+  // Supabase sends the browser to Google and back to /visualizer with the session in the URL.
+  const loginWithGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/visualizer` },
+    })
+    if (error) throw new Error(friendlyAuthError(error.message))
+  }
+
   const logout = async () => {
     await supabase.auth.signOut()
     setUser(null)
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signup, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, profile, refreshProfile, setProfile, displayName: displayName(user, profile), signup, login, loginWithGoogle, logout }}>
       {children}
     </AuthContext.Provider>
   )

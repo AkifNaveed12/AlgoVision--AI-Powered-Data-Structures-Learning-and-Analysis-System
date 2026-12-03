@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { UserPlus } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import AuthShell, { PasswordInput } from '../components/AuthShell'
+import AuthShell, { GoogleSignIn, PasswordInput } from '../components/AuthShell'
 import { Field, Notice, Spinner } from '../components/ui'
 
 const signupSchema = z.object({
@@ -52,6 +52,7 @@ export default function Signup() {
       subtitle="A free account saves your runs, practice and reports."
       footer={<>Already have an account? <Link to="/login" className="font-semibold text-ink underline">Log in</Link></>}
     >
+      <GoogleSignIn onError={setServerError} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         {serverError && <Notice>{serverError}</Notice>}
         <Field label="Name (optional)" htmlFor="signup-name" error={errors.full_name?.message}>

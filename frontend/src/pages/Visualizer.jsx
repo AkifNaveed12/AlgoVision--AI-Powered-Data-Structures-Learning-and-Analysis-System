@@ -5,6 +5,7 @@ import ArrayVisualizer from '../components/Visualizer/ArrayVisualizer'
 import LinkedListVisualizer from '../components/Visualizer/LinkedListVisualizer'
 import AnimationControls from '../components/Visualizer/AnimationControls'
 import usePlayback from '../hooks/usePlayback'
+import { StreakBanner } from '../components/Streak'
 import { Field, Notice, Page, PageHeader, Panel, Readout, Segmented, Spinner, Stage, Workbench } from '../components/ui'
 
 const SAMPLE = [10, 20, 30, 40, 50]
@@ -93,6 +94,7 @@ export default function Visualizer() {
 
   return (
     <Page>
+      <StreakBanner />
       <PageHeader title="Arrays & Linked Lists" description="Insert, delete and search, then turn the crank to replay every index shift and pointer hop.">
         <Segmented label="Data structure" value={activeTab} onChange={switchTab} options={[{ value: 'array', label: 'Array' }, { value: 'linkedlist', label: 'Linked list' }]} />
       </PageHeader>

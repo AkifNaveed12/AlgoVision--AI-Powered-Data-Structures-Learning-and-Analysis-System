@@ -1,7 +1,9 @@
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, HTTPException, Depends
+from pydantic import BaseModel, Field
 from backend.models.auth_models import SignupRequest, LoginRequest, UserResponse, AuthResponse
 from backend.services.supabase_service import (
-    supabase, new_auth_client, get_current_user, get_user_profile,
+    supabase, new_auth_client, get_current_user, get_user_profile, get_all_problems,
 )
 
 router = APIRouter()
@@ -86,3 +88,79 @@ async def login(req: LoginRequest):
 async def get_me(current_user=Depends(get_current_user)):
     """Return current user's profile (protected)."""
     return _user_payload(current_user, get_user_profile(str(current_user.id)))
+
+
+class ProfileUpdate(BaseModel):
+    full_name: str = Field(..., min_length=1, max_length=60)
+
+
+@router.get("/profile")
+async def get_profile(current_user=Depends(get_current_user)):
+    """Profile page data: identity, totals and a year of practice submissions.
+
+    The client buckets submissions by its own local day for the heatmap and streak,
+    so a student in UTC+5 does not see their evening work land on tomorrow.
+    """
+    uid = str(current_user.id)
+    meta = current_user.user_metadata or {}
+    profile = get_user_profile(uid)
+    since = (datetime.now(timezone.utc) - timedelta(days=372)).isoformat()
+
+    attempts = (
+        supabase.table("practice_attempts").select("problem_id,status,attempted_at")
+        .eq("user_id", uid).gte("attempted_at", since).order("attempted_at").execute().data or []
+    )
+    accepted = (
+        supabase.table("practice_attempts").select("problem_id,attempted_at")
+        .eq("user_id", uid).eq("status", "Accepted").order("attempted_at", desc=True).execute().data or []
+    )
+    total_attempts = (
+        supabase.table("practice_attempts").select("id", count="exact")
+        .eq("user_id", uid).limit(1).execute().count or 0
+    )
+    runs = (
+        supabase.table("algorithm_runs").select("id", count="exact")
+        .eq("user_id", uid).limit(1).execute().count or 0
+    )
+    problems = {p["id"]: p for p in get_all_problems()}
+
+    solved, seen = [], set()
+    for a in accepted:
+        pid = a["problem_id"]
+        if pid in seen or pid not in problems:
+            continue
+        seen.add(pid)
+        solved.append({"id": pid, "title": problems[pid]["title"], "difficulty": problems[pid]["difficulty"], "solved_at": a["attempted_at"]})
+
+    return {
+        "id": uid,
+        "email": current_user.email,
+        "full_name": profile.get("full_name") or meta.get("full_name") or meta.get("name"),
+        "avatar_url": meta.get("avatar_url") or meta.get("picture"),
+        "provider": (current_user.app_metadata or {}).get("provider", "email"),
+        "created_at": str(current_user.created_at) if current_user.created_at else None,
+        "stats": {
+            "runs": runs,
+            "attempts": total_attempts,
+            "accepted": len(accepted),
+            "solved": len(solved),
+            "problems_total": len(problems),
+        },
+        "solved": solved,
+        "activity": attempts,
+    }
+
+
+@router.patch("/profile")
+async def update_profile(req: ProfileUpdate, current_user=Depends(get_current_user)):
+    """Change the display name, in both public.users and the auth metadata."""
+    name = req.full_name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Enter a name")
+    uid = str(current_user.id)
+    try:
+        supabase.table("users").upsert({"id": uid, "email": current_user.email, "full_name": name}).execute()
+        supabase.auth.admin.update_user_by_id(uid, {"user_metadata": {**(current_user.user_metadata or {}), "full_name": name}})
+    except Exception:
+        raise HTTPException(status_code=500, detail="Could not save your name. Try again.")
+    return {"full_name": name}

@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { LogIn } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import AuthShell, { PasswordInput } from '../components/AuthShell'
+import AuthShell, { GoogleSignIn, PasswordInput } from '../components/AuthShell'
 import { Field, Notice, Spinner } from '../components/ui'
 
 const loginSchema = z.object({
@@ -36,6 +36,7 @@ export default function Login() {
       subtitle="Log in to pick up where you left the crank."
       footer={<>New to AlgoVision? <Link to="/signup" className="font-semibold text-ink underline">Create a free account</Link></>}
     >
+      <GoogleSignIn onError={setServerError} />
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
         {serverError && <Notice>{serverError}</Notice>}
         <Field label="Email" htmlFor="login-email" error={errors.email?.message}>

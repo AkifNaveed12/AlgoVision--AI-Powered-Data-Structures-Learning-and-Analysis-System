@@ -17,6 +17,8 @@ const Performance = lazy(() => import('./pages/Performance'))
 const Reports = lazy(() => import('./pages/Reports'))
 const TreesGraphs = lazy(() => import('./pages/TreesGraphs'))
 const SortingSearch = lazy(() => import('./pages/SortingSearch'))
+const Profile = lazy(() => import('./pages/Profile'))
+const Settings = lazy(() => import('./pages/Settings'))
 
 function Loading() {
   return (
@@ -68,6 +70,8 @@ function AppRoutes() {
           <Route path="/practice" element={p(<Practice />)} />
           <Route path="/performance" element={p(<Performance />)} />
           <Route path="/reports" element={p(<Reports />)} />
+          <Route path="/profile" element={p(<Profile />)} />
+          <Route path="/settings" element={p(<Settings />)} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
