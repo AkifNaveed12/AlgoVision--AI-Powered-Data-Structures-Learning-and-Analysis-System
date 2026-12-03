@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, MessageCircleQuestion } from 'lucide-react'
+import { ArrowUp, MessageCircleQuestion, Mic, Square } from 'lucide-react'
 import api from '../lib/api'
 import Markdown from './Markdown'
-import { LogoMark } from './ui'
+import { LogoMark, Spinner } from './ui'
 
 const GREETING = 'Ask me about any data structure, algorithm or piece of code you are working on. I explain step by step, with complexity and a small example.'
 
@@ -13,6 +13,50 @@ export default function AIChat({ initialContext = null, suggestions = [] }) {
   const [followUps, setFollowUps] = useState([])
   const scroller = useRef(null)
   const inputRef = useRef(null)
+  const [mic, setMic] = useState('idle') // idle | recording | transcribing
+  const [micError, setMicError] = useState('')
+  const recorder = useRef(null)
+  const micSupported = typeof window !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined'
+
+  useEffect(() => () => recorder.current?.state === 'recording' && recorder.current.stop(), [])
+
+  // Voice input: record in the browser, transcribe with Whisper on the server, then send.
+  const toggleMic = async () => {
+    setMicError('')
+    if (mic === 'recording') { recorder.current?.stop(); return }
+    if (mic !== 'idle') return
+    let stream
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    } catch {
+      setMicError('Microphone access was blocked. Allow it in the address bar, or type your question.')
+      return
+    }
+    const chunks = []
+    const rec = new MediaRecorder(stream)
+    recorder.current = rec
+    const cutoff = setTimeout(() => rec.state === 'recording' && rec.stop(), 60000)
+    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
+    rec.onstop = async () => {
+      clearTimeout(cutoff)
+      stream.getTracks().forEach((t) => t.stop())
+      const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' })
+      if (blob.size < 1200) { setMic('idle'); setMicError('That was too short. Tap the mic, ask, then tap again.'); return }
+      setMic('transcribing')
+      try {
+        const form = new FormData()
+        form.append('audio', blob, `question.${(rec.mimeType || 'audio/webm').includes('mp4') ? 'mp4' : 'webm'}`)
+        const { data } = await api.post('/ai/transcribe', form)
+        setMic('idle')
+        handleSend(data.text)
+      } catch (err) {
+        setMic('idle')
+        setMicError(err.response?.data?.detail || 'Could not hear that. Try again or type your question.')
+      }
+    }
+    rec.start()
+    setMic('recording')
+  }
 
   useEffect(() => {
     const el = scroller.current
@@ -106,11 +150,25 @@ export default function AIChat({ initialContext = null, suggestions = [] }) {
             rows={1}
             className="flex-1 bg-transparent px-2.5 py-2 text-[0.95rem] max-h-32 min-h-[2.5rem] resize-none focus:outline-none"
           />
+          {micSupported && (
+            <button
+              type="button"
+              onClick={toggleMic}
+              disabled={loading || mic === 'transcribing'}
+              className={`w-10 h-10 shrink-0 rounded-[3px] flex items-center justify-center transition-colors duration-150 disabled:opacity-40 ${mic === 'recording' ? 'bg-rust text-paper rec-dot' : 'text-ink hover:bg-kraft'}`}
+              aria-label={mic === 'recording' ? 'Stop recording and send' : 'Ask with your voice'}
+              aria-pressed={mic === 'recording'}
+            >
+              {mic === 'transcribing' ? <Spinner /> : mic === 'recording' ? <Square size={15} fill="currentColor" /> : <Mic size={19} />}
+            </button>
+          )}
           <button type="submit" disabled={!input.trim() || loading} className="w-10 h-10 shrink-0 rounded-[3px] bg-signal text-ink flex items-center justify-center hover:bg-[#f06a36] transition-colors disabled:opacity-40" aria-label="Send question">
             <ArrowUp size={19} />
           </button>
         </div>
-        <p className="text-[0.75rem] text-ash mt-1.5 px-1">Enter sends · Shift+Enter adds a line</p>
+        {micError
+          ? <p className="text-[0.78rem] text-rust mt-1.5 px-1" role="alert">{micError}</p>
+          : <p className="text-[0.75rem] text-ash mt-1.5 px-1" aria-live="polite">{mic === 'recording' ? 'Listening… tap the square to send' : mic === 'transcribing' ? 'Writing down what you said…' : `Enter sends · Shift+Enter adds a line${micSupported ? ' · Mic asks by voice' : ''}`}</p>}
       </form>
     </div>
   )

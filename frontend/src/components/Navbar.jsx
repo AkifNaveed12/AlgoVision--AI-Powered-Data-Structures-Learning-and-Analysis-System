@@ -1,8 +1,9 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { LogOut, Menu, X } from 'lucide-react'
+import { LogOut, Menu, Settings, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { Logo } from './ui'
+import { Flame, flameState, useStreak } from './Streak'
 
 export const APP_LINKS = [
   { path: '/visualizer', label: 'Arrays & Lists' },
@@ -27,14 +28,14 @@ const tabClass = ({ isActive }) =>
   }`
 
 export default function Navbar() {
-  const { user, logout } = useAuth()
+  const { user, logout, displayName } = useAuth()
+  const streak = useStreak()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   useEffect(() => setOpen(false), [pathname])
 
   const handleLogout = async () => { await logout(); navigate('/') }
-  const name = user?.user_metadata?.full_name || user?.email
 
   if (!user) {
     return (
@@ -72,7 +73,17 @@ export default function Navbar() {
         <div className="h-14 flex items-center justify-between gap-4">
           <Logo to="/visualizer" />
           <div className="flex items-center gap-2 min-w-0">
-            <span className="hidden lg:block text-[0.88rem] text-ash truncate max-w-[220px]" title={user.email}>{name}</span>
+            <Link to="/profile" className="group flex items-center gap-2.5 min-w-0 rounded-[3px] px-1.5 py-1 hover:bg-paper/50 transition-colors duration-150" aria-label={`Your profile: ${displayName}, ${streak.current} day streak`}>
+              <span className="w-8 h-8 shrink-0 rounded-[3px] bg-ink text-paper font-display font-extrabold text-[1.05rem] flex items-center justify-center uppercase" aria-hidden="true">{displayName.charAt(0)}</span>
+              <span className="min-w-0 hidden sm:block leading-none">
+                <span className="block font-display font-bold uppercase tracking-[0.03em] text-[1rem] truncate max-w-[190px]">{displayName}</span>
+                <span className="flex items-center gap-1 mt-0.5 text-[0.78rem] text-ash">
+                  <Flame size={11} state={flameState(streak)} />
+                  <span className="tabular">{streak.ready ? `${streak.current} day streak` : 'Streak loading'}</span>
+                </span>
+              </span>
+            </Link>
+            <Link to="/settings" className="icon-btn hidden sm:inline-flex" aria-label="Settings" title="Settings"><Settings size={18} /></Link>
             <button type="button" onClick={handleLogout} className="tab-btn tab-btn-sm hidden sm:inline-flex" style={{ '--notch-bg': 'var(--kraft)' }}>
               <LogOut size={15} aria-hidden="true" /> Sign out
             </button>
@@ -90,6 +101,8 @@ export default function Navbar() {
           {APP_LINKS.map((l) => (
             <NavLink key={l.path} to={l.path} className={({ isActive }) => `px-3 py-2.5 rounded-[3px] font-display font-bold uppercase tracking-[0.05em] ${isActive ? 'bg-kraft' : ''}`}>{l.label}</NavLink>
           ))}
+          <NavLink to="/profile" className={({ isActive }) => `px-3 py-2.5 rounded-[3px] font-display font-bold uppercase tracking-[0.05em] ${isActive ? 'bg-kraft' : ''}`}>Profile</NavLink>
+          <NavLink to="/settings" className={({ isActive }) => `px-3 py-2.5 rounded-[3px] font-display font-bold uppercase tracking-[0.05em] ${isActive ? 'bg-kraft' : ''}`}>Settings</NavLink>
           <button type="button" onClick={handleLogout} className="col-span-2 mt-1 px-3 py-2.5 text-left font-display font-bold uppercase tracking-[0.05em] text-rust">Sign out</button>
         </nav>
       )}

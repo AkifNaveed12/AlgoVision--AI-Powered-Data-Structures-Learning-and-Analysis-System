@@ -1,4 +1,5 @@
-import { Pause, Play, RotateCcw, StepBack, StepForward } from 'lucide-react'
+import { Pause, Play, RotateCcw, StepBack, StepForward, Volume2, VolumeX } from 'lucide-react'
+import { Spinner } from '../ui'
 import Crank from '../Crank'
 
 // Delay between steps in ms, labelled honestly in steps per second.
@@ -12,6 +13,7 @@ export const SPEEDS = [
 export default function AnimationControls({
   isPlaying, onPlayPause, onStepForward, onStepBack, onReset,
   speed, onSpeedChange, currentStep, totalSteps, hasStarted,
+  voiceOn = null, voicePreparing = false, onVoiceToggle,
 }) {
   const atEnd = currentStep >= totalSteps - 1
   return (
@@ -36,13 +38,25 @@ export default function AnimationControls({
           </button>
           <button type="button" className="icon-btn" onClick={onStepForward} disabled={!hasStarted || atEnd} aria-label="Next step"><StepForward size={19} /></button>
           <button type="button" className="icon-btn" onClick={onReset} disabled={!hasStarted} aria-label="Back to first step"><RotateCcw size={18} /></button>
+          {voiceOn !== null && (
+            <button
+              type="button"
+              className={`icon-btn ${voiceOn ? '!bg-sheet shadow-press' : ''}`}
+              onClick={onVoiceToggle}
+              aria-pressed={voiceOn}
+              aria-label={voiceOn ? 'Turn voice explanation off' : 'Turn voice explanation on'}
+              title={voicePreparing ? 'Writing the explanation…' : voiceOn ? 'Voice explanation on' : 'Explain each step aloud'}
+            >
+              {voicePreparing ? <Spinner size={16} /> : voiceOn ? <Volume2 size={19} /> : <VolumeX size={19} />}
+            </button>
+          )}
         </div>
       </div>
 
       {/* Step strip: one paper notch per step, the current one in signal */}
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline justify-between mb-1.5">
-          <span className="label mb-0">Step</span>
+          <span className="label mb-0">{voicePreparing ? 'Step · preparing voice' : voiceOn && hasStarted ? 'Step · voice on' : 'Step'}</span>
           <span className="font-mono text-[0.9rem] tabular" aria-live="polite">
             {totalSteps ? `${currentStep + 1} / ${totalSteps}` : '0 / 0'}
           </span>

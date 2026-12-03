@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Lightbulb, Send, Sparkles } from 'lucide-react'
 import api from '../lib/api'
+import { useAuth } from '../context/AuthContext'
 import CodeEditor from '../components/Editor/CodeEditor'
 import { Notice, Page, PageHeader, Spinner } from '../components/ui'
 
@@ -8,6 +9,7 @@ const TEMPLATE = `def solve(arr):\n    # Write your code here\n    pass\n\n# Rea
 const chipFor = (d) => (d === 'Easy' ? 'chip-easy' : d === 'Medium' ? 'chip-medium' : 'chip-hard')
 
 export default function Practice() {
+  const { refreshProfile } = useAuth()
   const [problems, setProblems] = useState([])
   const [listState, setListState] = useState('loading') // loading | ready | error
   const [activeProblem, setActiveProblem] = useState(null)
@@ -59,6 +61,8 @@ export default function Practice() {
     try {
       const res = await api.post('/practice/submit', { problem_id: activeProblem.id, submitted_code: code, language_id: activeProblem.language_id || 71 })
       setResult(res.data)
+      // shortcut: the server saves the attempt in a background task after replying; wait a beat before re-reading the streak.
+      setTimeout(refreshProfile, 1500)
     } catch (err) {
       setResult({ status: 'Error', message: err.response?.data?.detail || 'Your solution could not be submitted. Check your connection and try again.' })
     } finally {

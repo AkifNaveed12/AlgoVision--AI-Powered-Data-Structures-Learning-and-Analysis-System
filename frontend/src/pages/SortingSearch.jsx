@@ -39,8 +39,8 @@ export default function SortingSearch() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
-  const pb = usePlayback(400)
-  const race = usePlayback(400)
+  const pb = usePlayback()
+  const race = usePlayback(undefined, { narrate: false }) // race frames are bare indices, nothing to say
 
   const switchMode = (m) => { setActiveMode(m); pb.clear(); race.clear(); setPerformance(null); setError(null); setRaceResults(null); setRaceStates({}) }
 
