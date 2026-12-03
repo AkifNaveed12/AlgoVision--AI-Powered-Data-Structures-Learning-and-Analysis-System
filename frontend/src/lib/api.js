@@ -4,7 +4,7 @@ import supabase from './supabaseClient'
 // Production talks to the Render backend. VITE_BACKEND_URL overrides it;
 // older env names (VITE_API_URL) are ignored on purpose because the Vercel
 // project still carries a dead Railway URL under that name.
-const PROD_API = 'https://algovision-api.onrender.com'
+const PROD_API = 'https://algovision-api-qza2.onrender.com'
 export const API_BASE_URL =
   import.meta.env.VITE_BACKEND_URL ||
   (import.meta.env.DEV ? import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000' : PROD_API)

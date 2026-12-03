@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Play } from 'lucide-react'
 import api from '../lib/api'
 import CodeEditor from '../components/Editor/CodeEditor'
+import { Page, PageHeader, Spinner } from '../components/ui'
 
 const LANGUAGES = [
   { id: 71, name: 'Python 3', defaultCode: 'print("Hello, AlgoVision!")' },
@@ -14,143 +16,89 @@ export default function Compiler() {
   const [language, setLanguage] = useState(LANGUAGES[0])
   const [code, setCode] = useState(LANGUAGES[0].defaultCode)
   const [stdin, setStdin] = useState('')
-  
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
 
   const handleLanguageChange = (e) => {
-    const lang = LANGUAGES.find(l => l.id === parseInt(e.target.value))
+    const lang = LANGUAGES.find((l) => l.id === parseInt(e.target.value, 10))
     setLanguage(lang)
     setCode(lang.defaultCode)
     setResult(null)
   }
 
   const handleRun = async () => {
+    if (loading) return
     setLoading(true)
     setResult(null)
-    
     try {
-      const res = await api.post('/execute', {
-        source_code: code,
-        language_id: language.id,
-        stdin: stdin
-      })
+      const res = await api.post('/execute', { source_code: code, language_id: language.id, stdin })
       setResult(res.data)
     } catch (err) {
-      setResult({
-        status: 'Error',
-        stderr: err.response?.data?.detail || 'Failed to execute code'
-      })
+      setResult({ status: 'Error', stderr: err.response?.data?.detail || 'The code could not be sent to the runner. Check your connection and try again.' })
     } finally {
       setLoading(false)
     }
   }
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold gradient-text">In-Browser Compiler</h1>
-        <p className="text-slate-400 mt-1">Write, compile, and execute code instantly via Judge0.</p>
-      </div>
+  const ok = result?.status === 'Accepted'
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Editor Area */}
-        <div className="lg:col-span-2 flex flex-col gap-4">
-          <div className="card p-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <label className="text-sm font-medium text-slate-300">Language:</label>
-              <select 
-                value={language.id} 
-                onChange={handleLanguageChange}
-                className="bg-slate-900 border border-slate-600 rounded-md px-3 py-1.5 text-sm focus:ring-blue-500"
-              >
-                {LANGUAGES.map(l => (
-                  <option key={l.id} value={l.id}>{l.name}</option>
-                ))}
+  return (
+    <Page wide>
+      <PageHeader title="Compiler" description="Write and run Python, C++, Java, JavaScript or C in the browser, with your own input." />
+
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-5">
+        <div className="space-y-3 min-w-0">
+          <div className="kraft-panel kraft-fiber p-3 flex flex-wrap items-center justify-between gap-3">
+            <label className="flex items-center gap-2.5">
+              <span className="label mb-0 text-ink">Language</span>
+              <select value={language.id} onChange={handleLanguageChange} className="field h-9 w-auto pr-8">
+                {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
               </select>
-            </div>
-            
-            <button 
-              onClick={handleRun} 
-              disabled={loading}
-              className="btn-success flex items-center gap-2 py-1.5 px-4"
-            >
-              {loading ? (
-                <>
-                  <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
-                  Running...
-                </>
-              ) : (
-                <>
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd" /></svg>
-                  Run Code
-                </>
-              )}
+            </label>
+            <button type="button" onClick={handleRun} disabled={loading} className="tab-btn tab-btn-primary" style={{ '--notch-bg': 'var(--kraft)' }}>
+              {loading ? <><Spinner /> Running…</> : <><Play size={16} aria-hidden="true" /> Run code</>}
             </button>
           </div>
-          
-          <div className="flex-1 min-h-[400px]">
-            <CodeEditor code={code} onChange={setCode} language={language.name} />
-          </div>
+          <CodeEditor code={code} onChange={setCode} language={language.name} onRun={handleRun} minRows={20} />
         </div>
 
-        {/* Input/Output Sidebar */}
-        <div className="lg:col-span-1 flex flex-col gap-4">
-          <div className="card p-4 flex-1 flex flex-col">
-            <h3 className="font-semibold text-white mb-2">Standard Input (stdin)</h3>
-            <textarea
-              value={stdin}
-              onChange={e => setStdin(e.target.value)}
-              placeholder="Enter input here..."
-              className="input-field flex-1 min-h-[100px] font-mono text-sm resize-none"
-            />
-          </div>
+        <div className="flex flex-col gap-4">
+          <section className="sheet p-4">
+            <label htmlFor="stdin" className="section-title block mb-2.5">Input</label>
+            <textarea id="stdin" value={stdin} onChange={(e) => setStdin(e.target.value)} placeholder="Anything your program reads from standard input" rows={5} className="field font-mono text-[0.85rem] resize-y" />
+          </section>
 
-          <div className="card p-4 flex-1 flex flex-col">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold text-white">Output</h3>
-              {result && (
-                <span className={`px-2 py-0.5 rounded text-xs font-bold ${
-                  result.status === 'Accepted' ? 'bg-emerald-900/50 text-emerald-400' : 'bg-red-900/50 text-red-400'
-                }`}>
-                  {result.status}
-                </span>
-              )}
+          <section className="sheet p-4 flex-1 flex flex-col" aria-live="polite">
+            <div className="flex items-center justify-between mb-2.5">
+              <h2 className="section-title">Output</h2>
+              {result && <span className={`chip ${ok ? 'chip-ok' : 'chip-bad'}`}>{result.status}</span>}
             </div>
-            
-            <div className="flex-1 bg-slate-900 border border-slate-700 rounded-lg p-3 font-mono text-sm overflow-auto min-h-[150px]">
-              {!result && <span className="text-slate-600">Output will appear here...</span>}
-              
-              {result && result.compile_output && (
-                <div className="text-yellow-400 whitespace-pre-wrap mb-4">
-                  <span className="text-xs font-bold uppercase tracking-wider block mb-1 opacity-70">Compilation:</span>
+            <div className="code-surface flex-1 min-h-[14rem] p-3.5 overflow-auto">
+              {loading && <span className="text-[#b9b2a4] inline-flex items-center gap-2"><Spinner size={14} /> Compiling and running…</span>}
+              {!loading && !result && <span className="text-[#8a8375]">Run your code to see what it prints.</span>}
+              {result?.compile_output && (
+                <div className="whitespace-pre-wrap mb-4 text-[#f3c9a8]">
+                  <span className="block font-sans text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-[#b9b2a4] mb-1">Compiler said</span>
                   {result.compile_output}
                 </div>
               )}
-              
-              {result && result.stderr && (
-                <div className="text-red-400 whitespace-pre-wrap mb-4">
-                  <span className="text-xs font-bold uppercase tracking-wider block mb-1 opacity-70">Error:</span>
+              {result?.stderr && (
+                <div className="whitespace-pre-wrap mb-4 text-[#f2a49c]">
+                  <span className="block font-sans text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-[#b9b2a4] mb-1">Error</span>
                   {result.stderr}
                 </div>
               )}
-              
-              {result && result.stdout && (
-                <div className="text-slate-200 whitespace-pre-wrap">
-                  {result.stdout}
-                </div>
-              )}
+              {result?.stdout && <div className="whitespace-pre-wrap">{result.stdout}</div>}
             </div>
-            
-            {result && result.time && (
-              <div className="flex items-center gap-4 mt-3 text-xs text-slate-500 font-mono">
-                <span>Time: {result.time}s</span>
-                <span>Memory: {result.memory} KB</span>
-              </div>
+            {result?.time && (
+              <p className="flex gap-4 mt-2.5 font-mono text-[0.78rem] text-ash tabular">
+                <span>Time {result.time}s</span>
+                {result.memory != null && <span>Memory {result.memory} KB</span>}
+              </p>
             )}
-          </div>
+          </section>
         </div>
       </div>
-    </div>
+    </Page>
   )
 }

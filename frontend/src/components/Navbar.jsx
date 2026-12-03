@@ -1,285 +1,98 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { LogOut, Menu, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { useState } from 'react'
-import {
-  BookOpen,
-  BrainCircuit,
-  Code2,
-  FileText,
-  GitBranch,
-  LogIn,
-  LogOut,
-  Menu,
-  SortDesc,
-  TrendingUp,
-  X,
-  Zap,
-} from 'lucide-react'
+import { Logo } from './ui'
 
-// Navigation shown to authenticated users (app pages)
-const appNavLinks = [
-  { path: '/visualizer',   label: 'Visualizer',  icon: Zap },
-  { path: '/trees-graphs', label: 'Trees',        icon: GitBranch },
-  { path: '/sorting',      label: 'Sorting',      icon: SortDesc },
-  { path: '/compiler',     label: 'Compiler',     icon: Code2 },
-  { path: '/ai-tutor',     label: 'AI Tutor',     icon: BrainCircuit },
-  { path: '/practice',     label: 'Practice',     icon: BookOpen },
-  { path: '/performance',  label: 'Analytics',    icon: TrendingUp },
-  { path: '/reports',      label: 'Reports',      icon: FileText },
+export const APP_LINKS = [
+  { path: '/visualizer', label: 'Arrays & Lists' },
+  { path: '/trees-graphs', label: 'Trees & Graphs' },
+  { path: '/sorting', label: 'Sorting' },
+  { path: '/compiler', label: 'Compiler' },
+  { path: '/ai-tutor', label: 'AI Tutor' },
+  { path: '/practice', label: 'Practice' },
+  { path: '/performance', label: 'Analytics' },
+  { path: '/reports', label: 'Reports' },
 ]
 
-// Public navigation links (landing page sections + auth)
-const publicNavLinks = [
-  { href: '#features',   label: 'Features' },
-  { href: '#visualizer', label: 'Visualizer' },
-  { href: '#how-it-works', label: 'How It Works' },
+const PUBLIC_LINKS = [
+  { href: '/#how-it-moves', label: 'How it moves' },
+  { href: '/#structures', label: 'Structures' },
+  { href: '/#workbench', label: 'Workbench' },
 ]
 
-function NavLogo({ isLight = false }) {
-  return (
-    <Link to="/" className="flex items-center gap-2.5 group flex-shrink-0" aria-label="AlgoVision home">
-      {/* Geometric logo mark */}
-      <div className="w-8 h-8 relative flex-shrink-0" aria-hidden="true">
-        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-8 h-8">
-          <rect width="32" height="32" rx="8" fill="#eb5e28"/>
-          {/* Binary tree shape */}
-          <circle cx="16" cy="8" r="2.5" fill="white" fillOpacity="0.95"/>
-          <circle cx="10" cy="18" r="2.5" fill="white" fillOpacity="0.8"/>
-          <circle cx="22" cy="18" r="2.5" fill="white" fillOpacity="0.8"/>
-          <circle cx="7"  cy="26" r="2" fill="white" fillOpacity="0.6"/>
-          <circle cx="13" cy="26" r="2" fill="white" fillOpacity="0.6"/>
-          <circle cx="25" cy="26" r="2" fill="white" fillOpacity="0.6"/>
-          <line x1="16" y1="10.5" x2="10" y2="15.5" stroke="white" strokeOpacity="0.6" strokeWidth="1.2"/>
-          <line x1="16" y1="10.5" x2="22" y2="15.5" stroke="white" strokeOpacity="0.6" strokeWidth="1.2"/>
-          <line x1="10" y1="20.5" x2="7"  y2="24"   stroke="white" strokeOpacity="0.4" strokeWidth="1.2"/>
-          <line x1="10" y1="20.5" x2="13" y2="24"   stroke="white" strokeOpacity="0.4" strokeWidth="1.2"/>
-          <line x1="22" y1="20.5" x2="25" y2="24"   stroke="white" strokeOpacity="0.4" strokeWidth="1.2"/>
-        </svg>
-      </div>
-      <span
-        className={`font-display font-black text-lg tracking-tight hidden sm:block ${
-          isLight ? 'text-[#252422]' : 'text-white'
-        }`}
-        style={{ fontFamily: 'Manrope, system-ui, sans-serif' }}
-      >
-        AlgoVision
-      </span>
-    </Link>
-  )
-}
+const tabClass = ({ isActive }) =>
+  `relative h-10 px-3.5 flex items-center rounded-t-[4px] font-display font-bold uppercase tracking-[0.05em] text-[0.98rem] whitespace-nowrap transition-colors duration-150 ${
+    isActive ? 'bg-paper text-ink' : 'text-ash hover:text-ink hover:bg-paper/50'
+  }`
 
 export default function Navbar() {
   const { user, logout } = useAuth()
-  const location = useLocation()
   const navigate = useNavigate()
-  const [menuOpen, setMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+  const [open, setOpen] = useState(false)
+  useEffect(() => setOpen(false), [pathname])
 
-  const handleLogout = async () => {
-    await logout()
-    navigate('/login')
+  const handleLogout = async () => { await logout(); navigate('/') }
+  const name = user?.user_metadata?.full_name || user?.email
+
+  if (!user) {
+    return (
+      <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur-md border-b border-line">
+        <nav className="max-w-7xl mx-auto px-5 sm:px-8 h-[4.25rem] flex items-center justify-between gap-6" aria-label="Main">
+          <Logo />
+          <ul className="hidden md:flex items-end self-end gap-1">
+            {PUBLIC_LINKS.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} className="block h-11 leading-[2.75rem] px-4 rounded-t-[5px] bg-kraft hover:bg-kraft-deep font-display font-bold uppercase tracking-[0.05em] text-[1rem] text-ink transition-colors duration-150 shadow-[inset_0_-1px_0_rgba(37,36,34,.12)]">{l.label}</a>
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center gap-2">
+            <Link to="/login" className="hidden sm:inline-flex px-3 py-2 font-display font-bold uppercase tracking-[0.05em] text-[1rem] hover:underline">Log in</Link>
+            <Link to="/signup" className="tab-btn tab-btn-primary tab-btn-sm">Start learning</Link>
+            <button type="button" className="icon-btn md:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="public-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
+              {open ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </nav>
+        {open && (
+          <div id="public-menu" className="md:hidden border-t border-line px-5 py-3 flex flex-col">
+            {PUBLIC_LINKS.map((l) => <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-2.5 font-display font-bold uppercase tracking-[0.05em]">{l.label}</a>)}
+            <Link to="/login" className="py-2.5 font-display font-bold uppercase tracking-[0.05em]">Log in</Link>
+          </div>
+        )}
+      </header>
+    )
   }
 
-  const isActive = (path) => location.pathname === path
-  const isLandingLight = location.pathname === '/' && !user
-
   return (
-    <nav
-      className={`sticky top-0 z-50 transition-colors duration-200 ${
-        isLandingLight
-          ? 'bg-[#f8f9fa]/95 backdrop-blur-md border-b border-[#E5E7EB]'
-          : 'bg-[#101827]/95 backdrop-blur-md border-b border-[#243044]'
-      }`}
-      role="navigation"
-      aria-label="Main navigation"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16">
-
-          {/* Logo */}
-          <NavLogo isLight={isLandingLight} />
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1 flex-1 justify-center mx-6">
-            {user ? (
-              /* Authenticated: show app pages */
-              <div className="flex items-center gap-0.5 overflow-x-auto no-scrollbar">
-                {appNavLinks.map(({ path, label, icon: Icon }) => (
-                  <Link
-                    key={path}
-                    to={path}
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-150 ${
-                      isActive(path)
-                        ? 'bg-[#eb5e28]/15 text-[#eb5e28] border border-[#eb5e28]/30'
-                        : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#1B293B]'
-                    }`}
-                    aria-current={isActive(path) ? 'page' : undefined}
-                  >
-                    <Icon size={15} strokeWidth={2} aria-hidden="true" />
-                    {label}
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              /* Public: show landing page anchor links */
-              <div className="flex items-center gap-1">
-                {publicNavLinks.map(({ href, label }) => (
-                  <a
-                    key={href}
-                    href={location.pathname === '/' ? href : `/${href}`}
-                    className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-150 ${
-                      isLandingLight
-                        ? 'text-[#525252] hover:text-[#252422] hover:bg-black/5'
-                        : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#1B293B]'
-                    }`}
-                  >
-                    {label}
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Right side: Auth actions */}
-          <div className="flex items-center gap-2 flex-shrink-0">
-            {user ? (
-              <>
-                {/* User email indicator */}
-                <span
-                  className="hidden lg:block text-[#64748B] text-sm font-medium max-w-[160px] truncate"
-                  title={user.email}
-                >
-                  {user.email}
-                </span>
-                <button
-                  id="logout-btn"
-                  onClick={handleLogout}
-                  className="btn-secondary text-sm py-1.5 px-3"
-                  aria-label="Sign out"
-                >
-                  <LogOut size={14} aria-hidden="true" />
-                  <span className="hidden sm:inline">Sign Out</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  className={`text-sm font-semibold transition-colors px-3.5 py-2 rounded-lg ${
-                    isLandingLight
-                      ? 'text-[#525252] hover:text-[#252422] hover:bg-black/5'
-                      : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#1B293B]'
-                  }`}
-                >
-                  Log In
-                </Link>
-                <Link
-                  to="/signup"
-                  className="bg-[#eb5e28] hover:bg-[#d44d18] text-white text-sm font-semibold py-2 px-4 rounded-lg shadow-sm transition-all"
-                >
-                  Get Started
-                </Link>
-              </>
-            )}
-
-            {/* Mobile menu toggle */}
-            <button
-              className={`md:hidden p-2 rounded-lg transition-all ${
-                isLandingLight
-                  ? 'text-[#252422] hover:bg-black/5'
-                  : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#1B293B]'
-              }`}
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav"
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+    <header className="sticky top-0 z-40 kraft-fiber shadow-[0_1px_0_rgba(37,36,34,.12)]">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+        <div className="h-14 flex items-center justify-between gap-4">
+          <Logo to="/visualizer" />
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="hidden lg:block text-[0.88rem] text-ash truncate max-w-[220px]" title={user.email}>{name}</span>
+            <button type="button" onClick={handleLogout} className="tab-btn tab-btn-sm hidden sm:inline-flex" style={{ '--notch-bg': 'var(--kraft)' }}>
+              <LogOut size={15} aria-hidden="true" /> Sign out
+            </button>
+            <button type="button" className="icon-btn md:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="app-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
+              {open ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
-
-        {/* Mobile Navigation Menu */}
-        {menuOpen && (
-          <div
-            id="mobile-nav"
-            className={`md:hidden border-t py-3 pb-4 space-y-1 animate-fadeIn ${
-              isLandingLight ? 'border-[#E5E7EB]' : 'border-[#243044]'
-            }`}
-            role="menu"
-          >
-            {user ? (
-              <>
-                {appNavLinks.map(({ path, label, icon: Icon }) => (
-                  <Link
-                    key={path}
-                    to={path}
-                    role="menuitem"
-                    onClick={() => setMenuOpen(false)}
-                    className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                      isActive(path)
-                        ? 'bg-[#eb5e28]/15 text-[#eb5e28]'
-                        : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#1B293B]'
-                    }`}
-                    aria-current={isActive(path) ? 'page' : undefined}
-                  >
-                    <Icon size={16} aria-hidden="true" />
-                    {label}
-                  </Link>
-                ))}
-                <div className="border-t border-[#243044] pt-3 mt-3 px-4">
-                  <p className="text-[#64748B] text-xs mb-2 truncate">{user.email}</p>
-                  <button
-                    onClick={() => { handleLogout(); setMenuOpen(false); }}
-                    className="flex items-center gap-2 text-sm text-[#94A3B8] hover:text-red-400 font-medium transition-colors"
-                  >
-                    <LogOut size={14} /> Sign Out
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                {publicNavLinks.map(({ href, label }) => (
-                  <a
-                    key={href}
-                    href={location.pathname === '/' ? href : `/${href}`}
-                    role="menuitem"
-                    onClick={() => setMenuOpen(false)}
-                    className={`flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                      isLandingLight
-                        ? 'text-[#525252] hover:text-[#252422] hover:bg-black/5'
-                        : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#1B293B]'
-                    }`}
-                  >
-                    {label}
-                  </a>
-                ))}
-                <div className={`border-t pt-3 mt-1 px-4 flex flex-col gap-2 ${
-                  isLandingLight ? 'border-[#E5E7EB]' : 'border-[#243044]'
-                }`}>
-                  <Link
-                    to="/login"
-                    onClick={() => setMenuOpen(false)}
-                    className={`text-sm py-2 w-full justify-center flex items-center gap-2 rounded-lg font-semibold border ${
-                      isLandingLight
-                        ? 'bg-white border-[#E5E7EB] text-[#252422] hover:bg-slate-50'
-                        : 'bg-[#243044] border-[#334155] text-white'
-                    }`}
-                  >
-                    <LogIn size={15} /> Log In
-                  </Link>
-                  <Link
-                    to="/signup"
-                    onClick={() => setMenuOpen(false)}
-                    className="bg-[#eb5e28] hover:bg-[#d44d18] text-white text-sm font-semibold py-2 w-full justify-center flex items-center rounded-lg shadow-sm"
-                  >
-                    Get Started Free
-                  </Link>
-                </div>
-              </>
-            )}
-          </div>
-        )}
+        <nav className="hidden md:flex items-end gap-0.5 overflow-x-auto -mb-px" aria-label="Workspace">
+          {APP_LINKS.map((l) => <NavLink key={l.path} to={l.path} className={tabClass}>{l.label}</NavLink>)}
+        </nav>
       </div>
-    </nav>
+      {open && (
+        <nav id="app-menu" className="md:hidden bg-paper border-t border-line px-4 py-2 grid grid-cols-2 gap-1" aria-label="Workspace">
+          {APP_LINKS.map((l) => (
+            <NavLink key={l.path} to={l.path} className={({ isActive }) => `px-3 py-2.5 rounded-[3px] font-display font-bold uppercase tracking-[0.05em] ${isActive ? 'bg-kraft' : ''}`}>{l.label}</NavLink>
+          ))}
+          <button type="button" onClick={handleLogout} className="col-span-2 mt-1 px-3 py-2.5 text-left font-display font-bold uppercase tracking-[0.05em] text-rust">Sign out</button>
+        </nav>
+      )}
+    </header>
   )
 }

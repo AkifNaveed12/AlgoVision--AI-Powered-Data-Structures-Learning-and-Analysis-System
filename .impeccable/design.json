@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T06:39:52.892338+00:00",
+  "title": "Design System: AlgoVision",
+  "extensions": {
+    "colorMeta": {
+      "signal-orange": {
+        "role": "primary",
+        "displayName": "Signal Orange",
+        "canonical": "#eb5e28",
+        "tonalRamp": [
+          "#471c0c",
+          "#762f14",
+          "#a4421c",
+          "#cf5323",
+          "#f0865e",
+          "#f5ae94",
+          "#fad7c9",
+          "#fdefea"
+        ]
+      },
+      "signal-deep": {
+        "role": "primary",
+        "displayName": "Signal Deep",
+        "canonical": "#c4471a",
+        "tonalRamp": [
+          "#3b1508",
+          "#62240d",
+          "#893212",
+          "#ac3e17",
+          "#d37553",
+          "#e2a38c",
+          "#f0d1c6",
+          "#f9ede8"
+        ]
+      },
+      "signal-wash": {
+        "role": "primary",
+        "displayName": "Signal Wash",
+        "canonical": "#fbe3d6",
+        "tonalRamp": [
+          "#4b4440",
+          "#7e726b",
+          "#b09f96",
+          "#ddc8bc",
+          "#fceae0",
+          "#fdf1ea",
+          "#fef8f5",
+          "#fffcfb"
+        ]
+      },
+      "pulp-white": {
+        "role": "neutral",
+        "displayName": "Pulp White",
+        "canonical": "#f8f9fa",
+        "tonalRamp": [
+          "#4a4b4b",
+          "#7c7c7d",
+          "#aeaeaf",
+          "#dadbdc",
+          "#fafafb",
+          "#fcfcfc",
+          "#fdfefe",
+          "#fefefe"
+        ]
+      },
+      "cut-sheet": {
+        "role": "neutral",
+        "displayName": "Cut Sheet",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#4d4d4d",
+          "#808080",
+          "#b2b2b2",
+          "#e0e0e0",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "kraft-board": {
+        "role": "neutral",
+        "displayName": "Kraft Board",
+        "canonical": "#e8dcc4",
+        "tonalRamp": [
+          "#46423b",
+          "#746e62",
+          "#a29a89",
+          "#ccc2ac",
+          "#eee5d3",
+          "#f4eee2",
+          "#f9f6f0",
+          "#fdfcf9"
+        ]
+      },
+      "kraft-deep": {
+        "role": "neutral",
+        "displayName": "Kraft Deep",
+        "canonical": "#d6c6a4",
+        "tonalRamp": [
+          "#403b31",
+          "#6b6352",
+          "#968b73",
+          "#bcae90",
+          "#e0d4bb",
+          "#eae2d2",
+          "#f5f1e8",
+          "#fbf9f6"
+        ]
+      },
+      "kraft-dark": {
+        "role": "neutral",
+        "displayName": "Kraft Dark",
+        "canonical": "#b9a57d",
+        "tonalRamp": [
+          "#383226",
+          "#5c523e",
+          "#827358",
+          "#a3916e",
+          "#cabc9e",
+          "#dcd2be",
+          "#eee8de",
+          "#f8f6f2"
+        ]
+      },
+      "paper-grey": {
+        "role": "neutral",
+        "displayName": "Paper Grey",
+        "canonical": "#dcd5c8",
+        "tonalRamp": [
+          "#42403c",
+          "#6e6a64",
+          "#9a958c",
+          "#c2bbb0",
+          "#e5e0d6",
+          "#eeeae4",
+          "#f6f4f1",
+          "#fcfbfa"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d9d3c7",
+        "tonalRamp": [
+          "#413f3c",
+          "#6c6a64",
+          "#98948b",
+          "#bfbaaf",
+          "#e2ded5",
+          "#ece9e3",
+          "#f6f4f1",
+          "#fbfbf9"
+        ]
+      },
+      "shadow-ink": {
+        "role": "neutral",
+        "displayName": "Shadow Ink",
+        "canonical": "#252422",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#121211",
+          "#1a1918",
+          "#21201e",
+          "#5c5b59",
+          "#929290",
+          "#c8c8c8",
+          "#e9e9e9"
+        ]
+      },
+      "pressed-ash": {
+        "role": "neutral",
+        "displayName": "Pressed Ash",
+        "canonical": "#5f594f",
+        "tonalRamp": [
+          "#1d1b18",
+          "#302c28",
+          "#423e37",
+          "#544e46",
+          "#87827b",
+          "#afaca7",
+          "#d7d6d3",
+          "#efeeed"
+        ]
+      },
+      "found-leaf": {
+        "role": "tertiary",
+        "displayName": "Found Leaf",
+        "canonical": "#2f7a4b",
+        "tonalRamp": [
+          "#0e2517",
+          "#183d26",
+          "#215534",
+          "#296b42",
+          "#639b78",
+          "#97bca5",
+          "#cbded2",
+          "#eaf2ed"
+        ]
+      },
+      "leaf-wash": {
+        "role": "tertiary",
+        "displayName": "Leaf Wash",
+        "canonical": "#dcebe0",
+        "tonalRamp": [
+          "#424743",
+          "#6e7670",
+          "#9aa49d",
+          "#c2cfc5",
+          "#e5f0e8",
+          "#eef5f0",
+          "#f6faf7",
+          "#fcfdfc"
+        ]
+      },
+      "removed-rust": {
+        "role": "tertiary",
+        "displayName": "Removed Rust",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#360b09",
+          "#5a130f",
+          "#7d1b15",
+          "#9e211a",
+          "#c65c56",
+          "#d9928e",
+          "#ecc9c7",
+          "#f7e9e8"
+        ]
+      },
+      "rust-wash": {
+        "role": "tertiary",
+        "displayName": "Rust Wash",
+        "canonical": "#f6dcd9",
+        "tonalRamp": [
+          "#4a4241",
+          "#7b6e6c",
+          "#ac9a98",
+          "#d8c2bf",
+          "#f8e5e2",
+          "#faeeec",
+          "#fdf6f6",
+          "#fefcfb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Stencil Display",
+        "purpose": "Landing headlines and section heads."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Workspace page titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel and section titles in the app."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose, captions and controls."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, column heads and tabs."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Code, indices and measurements only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 1px 0 rgba(37,36,34,.06), 0 8px 18px -10px rgba(37,36,34,.45)",
+        "purpose": "Sheets, stages and paper buttons at rest."
+      },
+      {
+        "name": "lift-high",
+        "value": "0 2px 0 rgba(37,36,34,.06), 0 16px 28px -14px rgba(37,36,34,.55)",
+        "purpose": "Hover, and the active cell or node."
+      },
+      {
+        "name": "press",
+        "value": "0 1px 0 rgba(37,36,34,.08), 0 3px 6px -4px rgba(37,36,34,.4)",
+        "purpose": "Caption strips, chips, cells at rest, selected tabs."
+      },
+      {
+        "name": "slot",
+        "value": "inset 0 2px 3px rgba(37,36,34,.18)",
+        "purpose": "Inputs and progress tracks cut into the paper."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Exponential ease-out for every state change, 200 to 300ms."
+      },
+      {
+        "name": "register",
+        "value": "translateY(-6px) to 0 over 260ms",
+        "purpose": "A new step caption settling into place."
+      },
+      {
+        "name": "crank-notch",
+        "value": "60deg per step, 260ms",
+        "purpose": "The crank turning one step."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Tab Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action per view: a signal-orange paper tab with punched slots.",
+      "html": "<button class=\"ds-tab-primary\">Start learning free</button>",
+      "css": ".ds-tab-primary{display:inline-flex;align-items:center;gap:8px;position:relative;height:44px;padding:0 26px;border:0;border-radius:3px;font-family:'Big Shoulders Display Variable',Impact,sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 1px 0 rgba(37,36,34,.06),0 8px 18px -10px rgba(37,36,34,.45);transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s cubic-bezier(.16,1,.3,1),background-color .2s;cursor:pointer;background:#eb5e28;color:#252422} .ds-tab-primary::before{position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--notch,#f8f9fa);box-shadow:inset 0 1px 1px rgba(37,36,34,.25);content:'';left:7px} .ds-tab-primary::after{position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--notch,#f8f9fa);box-shadow:inset 0 1px 1px rgba(37,36,34,.25);content:'';right:7px} .ds-tab-primary:hover{transform:translateY(-1px);box-shadow:0 2px 0 rgba(37,36,34,.06),0 16px 28px -14px rgba(37,36,34,.55);background:#f06a36} .ds-tab-primary:focus-visible{outline:2.5px solid #252422;outline-offset:3px}"
+    },
+    {
+      "name": "Paper Tab Button",
+      "kind": "button",
+      "refersTo": "button-paper",
+      "description": "Secondary action: a white paper tab.",
+      "html": "<button class=\"ds-tab-paper\">Log in</button>",
+      "css": ".ds-tab-paper{display:inline-flex;align-items:center;gap:8px;position:relative;height:44px;padding:0 26px;border:0;border-radius:3px;font-family:'Big Shoulders Display Variable',Impact,sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 1px 0 rgba(37,36,34,.06),0 8px 18px -10px rgba(37,36,34,.45);transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s cubic-bezier(.16,1,.3,1),background-color .2s;cursor:pointer;background:#ffffff;color:#252422} .ds-tab-paper::before{position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--notch,#f8f9fa);box-shadow:inset 0 1px 1px rgba(37,36,34,.25);content:'';left:7px} .ds-tab-paper::after{position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--notch,#f8f9fa);box-shadow:inset 0 1px 1px rgba(37,36,34,.25);content:'';right:7px} .ds-tab-paper:hover{transform:translateY(-1px);box-shadow:0 2px 0 rgba(37,36,34,.06),0 16px 28px -14px rgba(37,36,34,.55)} .ds-tab-paper:focus-visible{outline:2.5px solid #252422;outline-offset:3px}"
+    },
+    {
+      "name": "Ink Tab Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Heavy secondary action such as exporting a report.",
+      "html": "<button class=\"ds-tab-ink\">Download PDF report</button>",
+      "css": ".ds-tab-ink{display:inline-flex;align-items:center;gap:8px;position:relative;height:44px;padding:0 26px;border:0;border-radius:3px;font-family:'Big Shoulders Display Variable',Impact,sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 1px 0 rgba(37,36,34,.06),0 8px 18px -10px rgba(37,36,34,.45);transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s cubic-bezier(.16,1,.3,1),background-color .2s;cursor:pointer;background:#252422;color:#f8f9fa} .ds-tab-ink::before{position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--notch,#f8f9fa);box-shadow:inset 0 1px 1px rgba(37,36,34,.25);content:'';left:7px} .ds-tab-ink::after{position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--notch,#f8f9fa);box-shadow:inset 0 1px 1px rgba(37,36,34,.25);content:'';right:7px} .ds-tab-ink:hover{transform:translateY(-1px);box-shadow:0 2px 0 rgba(37,36,34,.06),0 16px 28px -14px rgba(37,36,34,.55)} .ds-tab-ink:focus-visible{outline:2.5px solid #252422;outline-offset:3px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A white field cut into the paper; its border turns ink on focus.",
+      "html": "<label class=\"ds-label\" for=\"ds-f\">Email</label><input id=\"ds-f\" class=\"ds-field\" placeholder=\"you@university.edu\">",
+      "css": ".ds-label{display:block;font-family:'Big Shoulders Display Variable',Impact,sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:#5f594f;margin-bottom:6px} .ds-field{width:100%;height:44px;padding:0 14px;background:#fff;color:#252422;border:1px solid #d9d3c7;border-radius:3px;box-shadow:inset 0 2px 3px rgba(37,36,34,.18);font:400 .95rem 'Schibsted Grotesk Variable',system-ui,sans-serif;transition:border-color .15s} .ds-field:focus{outline:none;border-color:#252422} .ds-field::placeholder{color:#5f594fb3}"
+    },
+    {
+      "name": "Segmented Tabs",
+      "kind": "nav",
+      "refersTo": "segmented",
+      "description": "A strip of paper tabs on kraft; the chosen one is raised white.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><button class=\"ds-seg-i\" aria-selected=\"true\">Array</button><button class=\"ds-seg-i\" aria-selected=\"false\">Linked list</button></div>",
+      "css": ".ds-seg{display:inline-flex;gap:4px;padding:4px;background:#e8dcc4;border-radius:4px} .ds-seg-i{height:36px;padding:0 16px;border:0;border-radius:3px;background:transparent;color:#5f594f;font-family:'Big Shoulders Display Variable',Impact,sans-serif;font-weight:700;font-size:.95rem;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:background-color .2s,color .2s} .ds-seg-i:hover{color:#252422} .ds-seg-i[aria-selected=true]{background:#fff;color:#252422;box-shadow:0 1px 0 rgba(37,36,34,.08),0 3px 6px -4px rgba(37,36,34,.4)} .ds-seg-i:focus-visible{outline:2.5px solid #252422;outline-offset:3px}"
+    },
+    {
+      "name": "Folder Tab Nav",
+      "kind": "nav",
+      "description": "Workspace navigation: condensed caps folder tabs on a kraft header; the current page is a pulp-white tab joined to the page.",
+      "html": "<nav class=\"ds-folder\"><a href=\"#\" aria-current=\"page\">Arrays &amp; lists</a><a href=\"#\">Trees &amp; graphs</a><a href=\"#\">Sorting</a></nav>",
+      "css": ".ds-folder{display:flex;align-items:flex-end;gap:2px;padding:10px 12px 0;background:#e8dcc4} .ds-folder a{height:40px;line-height:40px;padding:0 14px;border-radius:4px 4px 0 0;font-family:'Big Shoulders Display Variable',Impact,sans-serif;font-weight:700;font-size:.98rem;letter-spacing:.05em;text-transform:uppercase;color:#5f594f;text-decoration:none;transition:background-color .15s,color .15s} .ds-folder a:hover{color:#252422;background:#f8f9fa80} .ds-folder a[aria-current=page]{background:#f8f9fa;color:#252422} .ds-folder a:focus-visible{outline:2.5px solid #252422;outline-offset:-3px}"
+    },
+    {
+      "name": "Difficulty Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Paper slips for difficulty and status.",
+      "html": "<span class=\"ds-chip ds-easy\">Easy</span> <span class=\"ds-chip ds-med\">Medium</span> <span class=\"ds-chip ds-hard\">Hard</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:2px;font-family:'Big Shoulders Display Variable',Impact,sans-serif;font-weight:700;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase} .ds-easy{background:#dcebe0;color:#2f7a4b} .ds-med{background:#e8dcc4;color:#252422} .ds-hard{background:#f6dcd9;color:#b3261e}"
+    },
+    {
+      "name": "Stage Cells with Step Caption",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "A visualizer stage: paper cells, the moving one lifted in signal orange, and the step caption strip beneath.",
+      "html": "<div class=\"ds-stage\"><div class=\"ds-cells\"><span>10</span><span>20</span><span class=\"on\">60</span><span>30</span></div><p class=\"ds-cap\">Inserted 60 at index 2; 30 moved one cell right.</p></div>",
+      "css": ".ds-stage{background:#fff;border-radius:4px;padding:28px;box-shadow:0 1px 0 rgba(37,36,34,.06),0 8px 18px -10px rgba(37,36,34,.45);text-align:center} .ds-cells{display:flex;gap:10px;justify-content:center;margin-bottom:20px} .ds-cells span{width:56px;height:56px;display:flex;align-items:center;justify-content:center;border:1.5px solid #252422;border-radius:3px;background:#fff;font:600 1.1rem 'JetBrains Mono Variable',monospace;box-shadow:0 1px 0 rgba(37,36,34,.08),0 3px 6px -4px rgba(37,36,34,.4);transition:transform .3s cubic-bezier(.16,1,.3,1)} .ds-cells span.on{background:#eb5e28;transform:translateY(-6px);box-shadow:0 2px 0 rgba(37,36,34,.06),0 16px 28px -14px rgba(37,36,34,.55)} .ds-cap{display:inline-block;margin:0;background:#fff;padding:8px 16px;border-radius:2px;box-shadow:0 1px 0 rgba(37,36,34,.08),0 3px 6px -4px rgba(37,36,34,.4);font:500 .95rem 'Schibsted Grotesk Variable',system-ui,sans-serif;color:#252422}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Hand-Cranked Machine",
+    "overview": "AlgoVision is built like a paper automaton on a workbench. A pulp-white ground holds cut sheets of white paper, the structure that frames them is kraft board, everything is drawn and lettered in shadow ink, and one signal-orange fold marks the part that is moving right now. Every visualizer is a stage set into kraft, driven by the same crank: drag it, click it or press the arrow keys, and the algorithm advances exactly one step.\n\nDensity follows the mode. The landing page persuades with stencil capitals at poster scale and one live machine in the first viewport. The workspace operates: a kraft control rail on the left, a white stage on the right, a kraft playback bar beneath it, and small condensed capitals for every label. The landing page and the workspace are one product in one world; there is no separate dark interior.\n\nPurple, indigo, blue and a dark app shell beside a light landing page are rejected outright. That was the look this system replaced.",
+    "keyCharacteristics": [
+      "Paper on paper: white sheets lifted off pulp white by soft cast shadows, framed by kraft.",
+      "One crank drives every visualizer, and each turn is one step.",
+      "Signal orange appears only on what is moving now and on the primary action.",
+      "Condensed caps (stencil for display, plain for the app) over a warm grotesk for reading.",
+      "Code, indices and measurements in mono, and nothing else in mono."
+    ],
+    "rules": [
+      {
+        "name": "The One Fold Rule",
+        "body": "Signal orange marks the single thing in motion, plus the primary action. Two orange things on a stage means one of them is lying.",
+        "section": "colors"
+      },
+      {
+        "name": "The Same Word Rule",
+        "body": "A state looks identical in every visualizer: moving now is orange fill, compared is kraft fill, found is leaf, removed is rust, done is ink, queued and pivot are dashed outlines. Never encode a state by colour alone: dashes, lift and captions carry it too.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stamped Caps Rule",
+        "body": "Every heading, tab and label is condensed uppercase from the Big Shoulders family. Sentence-case grotesk is for reading and for nothing else.",
+        "section": "typography"
+      },
+      {
+        "name": "The Measurement Rule",
+        "body": "Mono appears only where a value is code, an index or a measurement. It is never a \"technical\" costume for labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Cast Shadow Rule",
+        "body": "A shadow always has an offset and a blur, and it is tinted with shadow ink. A zero-offset glow or a zero-blur block shadow does not exist in this world.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** drive every new visualizer with the shared crank and playback bar, using the shared state tones.",
+      "**Do** put signal orange (#eb5e28) only on the element moving now and the one primary action.",
+      "**Do** set headings, tabs and labels in Big Shoulders condensed caps, and reading text in Schibsted Grotesk.",
+      "**Do** lift white sheets off pulp white with the Lift shadow, and frame them with kraft.",
+      "**Do** honour reduced motion: every transition goes instant, and the landing demo does not auto-turn.",
+      "**Do** say plainly when the server is waking up (Render free tier cold start) rather than showing a bare spinner."
+    ],
+    "donts": [
+      "**Don't** use purple, indigo or blue anywhere, and don't build a dark app shell beside a light landing page.",
+      "**Don't** put white text on signal orange; ink carries contrast there.",
+      "**Don't** use emoji or glyphs as icons; use Lucide line icons at one stroke weight, or authored SVG.",
+      "**Don't** put eyebrow labels or kickers above headings, and don't number sections unless the order itself teaches something.",
+      "**Don't** use mono for anything but code, indices and measurements.",
+      "**Don't** invent testimonials, user counts or statistics."
+    ]
+  }
+}

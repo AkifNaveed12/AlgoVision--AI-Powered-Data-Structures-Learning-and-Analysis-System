@@ -1,134 +1,95 @@
-# 🚀 AlgoVision Cloud Deployment Guide
+# AlgoVision deployment guide
 
-This guide provides a comprehensive comparison between **Render** and **Railway** for hosting the **AlgoVision Backend**, details why **Railway** is the superior choice for this specific architecture, and provides step-by-step instructions for deploying both the backend (Railway) and frontend (Vercel).
+AlgoVision runs as two deployments plus Supabase:
 
----
+| Piece | Host | Address |
+| :--- | :--- | :--- |
+| Frontend (React + Vite) | Vercel | https://algo-vision-ai-powered-data-structu.vercel.app |
+| Backend (FastAPI + compilers) | Render, Docker web service `algovision-api` | https://algovision-api-qza2.onrender.com |
+| Auth and database | Supabase | project `xlycpzunpxcxjkqbumvo` |
+| AI tutor | Groq | model `openai/gpt-oss-120b` |
 
-## 📊 Render vs. Railway: Head-to-Head Comparison
-
-For the AlgoVision FastAPI backend, **Railway is the clear winner.** Here is a comparison explaining why:
-
-| Feature / Criteria | 🟩 Render (Free Tier / Starter) | 🟣 Railway (Developer Plan / Free Trial) | Winner |
-| :--- | :--- | :--- | :--- |
-| **Cold Starts** | 🛑 **Aggressive Sleep**: Container spins down after 15 mins of inactivity. Waking up takes **50–90 seconds**, causing high latency for the first user. | ⚡ **Instant-On**: Containers do not sleep on paid plans ($5/mo starting), and start in seconds. | **Railway** |
-| **Heavy Docker Build** | ⚠️ **Build Failures/Timeouts**: Installing `g++`, `default-jdk` (Java), and `nodejs` is extremely heavy. Render's free tier build has limited RAM (2GB) and CPU, causing potential build timeouts. | ✅ **High-Performance Builds**: Generous compilation resources and robust Docker caching ensure fast and successful builds. | **Railway** |
-| **Docker Build Context** | ⚙️ **Manual Setup**: Setting the build context to the repository root while referencing `backend/Dockerfile` can be complex to configure. | 🎯 **Simple Configuration**: Allows you to specify the repository root `/` as the context and path to `/backend/Dockerfile` in a couple of clicks. | **Railway** |
-| **Pricing Model** | 💲 Free tier available, but highly constrained (512MB RAM limit, sleep state). | 💲 Pay-as-you-go. Extremely cheap (often <$1/mo for low-traffic projects under the $5 credit threshold). | **Railway** |
-
-> [!IMPORTANT]
-> Because AlgoVision is a **sub-process-based code executor** compiling and running Java, C++, Python, and JS, the backend container must have system-level compilers. Running this heavy environment on Render's free tier will result in build failure due to memory/time constraints or severe runtime lag. **Railway is highly recommended.**
-
----
-
-## 🗺️ Architectural Workflow
-
-The following diagram illustrates how the deployed components interact:
+The earlier Railway deployment is retired. Nothing in the app points at it any more.
 
 ```mermaid
 graph TD
-    User([User's Browser])
-    Vercel[Vercel Host<br/><i>AlgoVision Frontend - React</i>]
-    Railway[Railway App Container<br/><i>AlgoVision Backend - FastAPI</i>]
-    Supabase[(Supabase Cloud Database)]
-    Groq[Groq AI Service]
+    User([Browser])
+    Vercel[Vercel: React frontend]
+    Render[Render: FastAPI in Docker<br/>g++, gcc, JDK, Node, Python]
+    Supabase[(Supabase: auth + Postgres)]
+    Groq[Groq: AI tutor]
 
-    User -->|HTTPS - Load App| Vercel
-    User -->|API Requests / Execute Code| Railway
-    Railway -->|Manage Practice & Code History| Supabase
-    Railway -->|Generate Explanations| Groq
-    Vercel -->|Direct Authentication / Session| Supabase
+    User -->|loads the app| Vercel
+    User -->|login, session refresh| Supabase
+    User -->|API calls with Supabase JWT| Render
+    Render -->|service-role queries, admin signup| Supabase
+    Render -->|tutor prompts| Groq
 ```
 
----
+## Backend on Render
 
-## 🟣 Phase 1: Deploying the Backend on Railway
+The service is defined in `render.yaml` at the repository root.
 
-### 📋 Prerequisites
-1. A **GitHub Repository** containing the AlgoVision codebase.
-2. A **Railway Account** (linked with your GitHub).
-3. A **Supabase Project** (for DB URL and Secret Key).
-4. A **Groq API Key** (for code explanations).
+- **Runtime:** Docker, built from `backend/Dockerfile`. The build context is `backend/` (`rootDir: backend`), so the Dockerfile copies `requirements.txt` and the code from that folder into `/app/backend`.
+- **Plan:** free. The service sleeps after about 15 minutes without traffic, and the first request afterwards takes roughly 50 seconds. The frontend pings `/health` on load to wake it early, and the auth screens explain the wait.
+- **Health check:** `/health`, which returns `{"status": "ok"}`.
+- **Port:** Render injects `$PORT`; the container's command starts uvicorn on it.
+- **Auto-deploy:** every push to `main` redeploys.
 
-### 🛠️ Step-by-Step Backend Setup
+### Environment variables
 
-1. **Create a New Project on Railway**:
-   * Go to [Railway.app](https://railway.app) and sign in.
-   * Click **New Project** -> **Deploy from GitHub repo** and select your `AlgoVision` repository.
+| Variable | Value |
+| :--- | :--- |
+| `SUPABASE_URL` | `https://<project>.supabase.co` |
+| `SUPABASE_KEY` | the Supabase **service_role** key. Server only; never put it in the frontend |
+| `GROQ_API_KEY` | Groq API key |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` |
+| `DEBUG` | `false` |
 
-2. **Configure Dockerfile Path & Build Context**:
-   * By default, Railway will detect the project. We need to tell it to build using the `backend/Dockerfile` while keeping the **root folder** as the build context.
-   * Go to the newly created service's **Settings** tab.
-   * Under **Build**, find **Dockerfile Path** and set it to:
-     ```bash
-     backend/Dockerfile
-     ```
-   * Ensure the **Root Directory** / **Build Context** is set to `/` (the repository root). This is critical because `backend/Dockerfile` copies dependencies from `backend/requirements.txt` relative to the workspace root.
+Set the secret values in the Render dashboard (Environment tab) or with the Render CLI. They are marked `sync: false` in `render.yaml`, so they are never committed.
 
-3. **Add Environment Variables**:
-   * Go to the **Variables** tab of your service.
-   * Add the following environment variables:
-     
-     | Variable Name | Value / Description |
-     | :--- | :--- |
-     | `SUPABASE_URL` | Your Supabase Project URL (`https://xxx.supabase.co`) |
-     | `SUPABASE_KEY` | Your Supabase service_role API Key (or Service Key) |
-     | `GROQ_API_KEY` | Your Groq API Key |
-     | `GROQ_MODEL` | `llama-3.3-70b-versatile` *(default)* |
-     | `SECRET_KEY` | A long, secure random string for signing JWT tokens |
-     | `DEBUG` | `False` *(for production)* |
-     | `PORT` | `8000` *(Railway injects this, but specify it to be safe)* |
+### Code execution
 
-4. **Verify Port & Network settings**:
-   * Go to **Settings** -> **Networking**.
-   * Click **Generate Domain** to get a public HTTPS URL (e.g., `https://algovision-backend-production.up.railway.app`).
-   * **Copy this URL!** You will need it for the frontend deployment.
+The compiler and practice endpoints run user code with `subprocess` inside the container, for Python (71), C++ (54), Java (62), JavaScript (63) and C (50). User programs receive an allow-listed environment (`PATH`, `HOME`, `LANG`, `JAVA_HOME` and similar), so they cannot read the Supabase or Groq keys. Judge0 is not used.
 
----
+## Frontend on Vercel
 
-## 🛜 Phase 2: Deploying the Frontend on Vercel
+- **Root directory:** `frontend`
+- **Framework preset:** Vite (build `npm run build`, output `dist`)
+- **SPA routing:** `frontend/vercel.json` rewrites every path to `index.html`, so deep links such as `/visualizer` load directly.
 
-Vercel is the industry standard for Vite/React applications. It is free, has instant globally-distributed edge networking, and deploys automatically upon pushing code to GitHub.
+### Environment variables
 
-### 🛠️ Step-by-Step Frontend Setup
+| Variable | Value |
+| :--- | :--- |
+| `VITE_BACKEND_URL` | `https://algovision-api-qza2.onrender.com` |
+| `VITE_SUPABASE_URL` | `https://<project>.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | the Supabase **anon** key (public by design; RLS protects data) |
 
-1. **Create a New Vercel Project**:
-   * Go to [Vercel.com](https://vercel.com) and log in.
-   * Click **Add New** -> **Project**.
-   * Import your `AlgoVision` GitHub repository.
+Production builds fall back to the Render URL above if `VITE_BACKEND_URL` is missing. Local development uses `VITE_API_BASE_URL`, or `http://localhost:8000` if that is unset.
 
-2. **Configure Project Settings**:
-   * **Framework Preset**: Select **Vite** (Vercel usually autodetects this).
-   * **Root Directory**: Click *Edit* and select the `frontend` subfolder.
-   * **Build & Development Settings**: Keep defaults (Build Command: `npm run build`, Output Directory: `dist`).
+## Auth flow
 
-3. **Add Environment Variables**:
-   * Expand the **Environment Variables** section.
-   * Add the following variables (Vite requires `VITE_` prefix for client-side exposure):
+- **Sign up:** the frontend calls `POST /auth/signup`. The backend creates the user with the Supabase admin API and `email_confirm: true`, because email auto-confirm is off in the Supabase project. A trigger copies the user into `public.users`. The frontend then signs in.
+- **Log in:** done directly with `supabase-js` in the browser. The session persists and refreshes itself.
+- **API calls:** axios attaches the current Supabase access token. A 401 signs the user out and returns them to `/login`.
 
-     | Variable Name | Value |
-     | :--- | :--- |
-     | `VITE_API_BASE_URL` | **The Railway Backend URL** generated in Phase 1 (e.g., `https://algovision-backend-production.up.railway.app`) |
-     | `VITE_SUPABASE_URL` | Your Supabase Project URL |
-     | `VITE_SUPABASE_ANON_KEY` | Your Supabase `anon` public key (safe to expose client-side) |
+## Running locally
 
-4. **Deploy**:
-   * Click **Deploy**. Vercel will install dependencies, compile the Tailwind-optimized bundles, and launch your site in under a minute!
-   * Once finished, you will receive a production URL (e.g., `https://algovision.vercel.app`).
+```bash
+# backend, from the repository root
+python -m venv .venv && .venv/Scripts/pip install -r backend/requirements.txt
+.venv/Scripts/python -m uvicorn backend.main:app --port 8000
 
----
+# frontend
+cd frontend && npm install && npm run dev
+```
 
-## ⚠️ Important Production Checklist
+`backend/.env` holds the same variables as Render. On Windows, a `GROQ_API_KEY` set as a system environment variable overrides `.env`; remove or update it if the tutor reports an expired key locally.
 
-> [!WARNING]
-> **1. CORS Configuration (Cross-Origin Resource Sharing)**
-> Ensure the FastAPI backend permits requests from your Vercel URL. Check `backend/main.py` and verify `CORSMiddleware` allows either `*` (any origin) or lists your specific Vercel domain in `allow_origins`.
+## Production checklist
 
-> [!TIP]
-> **2. Environment Security**
-> * Never push `.env` files to GitHub.
-> * Always use the dashboard variable managers on Railway and Vercel.
-> * In Supabase, make sure Row Level Security (RLS) is enabled on all tables that contain user data to protect from direct client manipulation.
-
-> [!NOTE]
-> **3. Testing Subprocess Execution**
-> Once fully deployed, go to the "Practice" or "Compiler" workspace in your live frontend, write a basic script in C++ or Java, and run it. The Railway container will spin up the local `g++` or `javac` subprocess, execute your code safely inside the Linux container sandbox, and return output in milliseconds!
+- CORS in `backend/main.py` currently allows every origin. Narrow `allow_origins` to the Vercel domain if the API should not be callable from other sites.
+- Keep RLS enabled on every Supabase table holding user data.
+- Never commit `.env` files. Secrets live only in the Render and Vercel dashboards.
+- After a deploy, run one program in each compiler language from the live site; that proves the Docker image still carries its toolchains.
